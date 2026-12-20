@@ -1,7 +1,7 @@
-# Must match the Worker name you create in the Cloudflare dashboard.
+# Deployed by Cloudflare Workers Builds from main. The fx.risanb.com custom domain is attached to the Worker once,
+# outside this file, so the build token needs no zone permissions.
 name = "currencies"
 compatibility_date = "2026-12-01"
-routes = [{ pattern = "fx.risanb.com", custom_domain = true, zone_name = "risanb.com" }]
 
 [assets]
 directory = "./dist"
