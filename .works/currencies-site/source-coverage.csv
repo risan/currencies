@@ -1,0 +1,187 @@
+code,repo_kind,latest_source,repo_date,iso_list_one,comparison_date,screen,candidate_provider_keys,next_action
+AED,fiat,bis-daily,2026-12-14,yes,2026-12-20,within 5%,,retain and monitor
+AFN,fiat,market,2026-12-20,yes,2026-12-20,within 5%,DAB BDI CBIIR,evaluate named feed
+ALL,fiat,bis-daily,2026-12-14,yes,2026-12-20,within 5%,BSH BDI BNA,retain and monitor
+AMD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBA BDI CBIIR,evaluate named feed
+ANG,fiat,market,2026-12-20,no,2026-12-18,historical,,check cutoff
+AOA,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BNA BCCCD BDI,evaluate named feed
+ARS,fiat,bis-daily,2026-12-04,yes,2026-12-20,within 5%,BCRA BCBO BCP,retain and monitor
+ATS,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+AUD,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,RBA AMCM BAM,retain and monitor
+AWG,fiat,market,2026-12-20,yes,2026-12-18,within 5%,BCRA BDI CBVS,evaluate named feed
+AZN,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBAR BDI CBIIR,evaluate named feed
+BAM,fiat,bis-daily,2026-11-30,yes,2026-12-20,within 5%,,retain and monitor
+BBD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+BDT,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BB BDI CBIIR,evaluate named feed
+BEF,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+BGN,fiat,market,2026-12-20,no,,historical,,check cutoff
+BHD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+BIF,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BRB BCCCD BDI,evaluate named feed
+BMD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+BND,fiat,bis-daily,2026-12-15,yes,2026-12-20,within 5%,,retain and monitor
+BOB,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCBO BCP BCRA,evaluate named feed
+BRL,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BCB BAM BCBO,retain and monitor
+BSD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI BNA BOJA,evaluate named feed
+BTC,crypto,coinmetrics,2026-12-19,no,2026-12-19,within 5%,CM ESTV JVCEA,label private benchmark
+BTN,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+BWP,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BOB BDI BM,evaluate named feed
+BYN,fiat,market,2026-12-20,yes,2026-12-20,within 5%,NBRB CBA CBAR,evaluate named feed
+BZD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+CAD,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BOC AMCM BAM,retain and monitor
+CDF,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCCCD BDI BNA,evaluate named feed
+CHF,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,ESTV AMCM BAM,retain and monitor
+CLP,fiat,bis-daily,2026-12-15,yes,2026-12-20,within 5%,BCCH BCBO BCP,retain and monitor
+CNY,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,CFETS AMCM BAM,retain and monitor
+COP,fiat,bis-daily,2026-12-14,yes,2026-12-20,within 5%,BANREP BCBO BCP,retain and monitor
+CRC,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCCR BDI BNA,evaluate named feed
+CUC,fiat,market,2026-12-20,no,,historical,,check cutoff
+CUP,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI BNA CBKKW,evaluate named feed
+CVE,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+CYP,retired,bis-daily,2007-12-31,no,,historical,,check historical units
+CZK,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,CNB BCEAO BCRA,retain and monitor
+DEM,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+DJF,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW NBE,evaluate named feed
+DKK,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,DNB AMCM BAM,retain and monitor
+DOP,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCRD BCV BDI,evaluate named feed
+DZD,fiat,bis-daily,2026-12-02,yes,2026-12-20,within 5%,BOA BAM BCT,retain and monitor
+EEK,retired,bis-daily,2010-12-31,no,,historical,,check historical units
+EGP,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBE BAM BDI,evaluate named feed
+ERN,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW NBP,evaluate named feed
+ESP,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+ETB,fiat,market,2026-12-20,yes,2026-12-20,within 5%,NBE BDI BNA,evaluate named feed
+ETH,crypto,coinmetrics,2026-12-19,no,2026-12-19,within 5%,CM ESTV JVCEA,label private benchmark
+EUR,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BDI ECB HNB,retain and monitor
+FIM,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+FJD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,RBF BDI CBKKW,evaluate named feed
+FKP,fiat,market,2026-12-20,yes,2026-12-18,within 5%,,verify peg or blend
+FRF,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+GBP,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BOE AMCM BAM,retain and monitor
+GEL,fiat,market,2026-12-20,yes,2026-12-20,within 5%,NBG BDI CBA,evaluate named feed
+GHS,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BOG BDI CBG,evaluate named feed
+GIP,fiat,market,2026-12-20,yes,2026-12-18,within 5%,BAM BDI BOJA,evaluate named feed
+GMD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBG BDI BOG,evaluate named feed
+GNF,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCRG BDI CBKKW,evaluate named feed
+GRD,retired,bis-daily,2000-12-29,no,,historical,,check historical units
+GTQ,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW NBP,evaluate named feed
+GYD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI BOJA CBB,evaluate named feed
+HKD,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,AMCM BCBO BCEAO,retain and monitor
+HNL,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCH BDI CBKKW,evaluate named feed
+HRK,retired,market,2026-12-20,no,,historical,,check cutoff
+HTG,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW NBP,evaluate named feed
+HUF,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,MNB BCEAO BCU,retain and monitor
+IDR,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BI BDI BNA,retain and monitor
+IEP,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+ILS,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BOI BCEAO BCRA,retain and monitor
+INR,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BAM BB BCBO,retain and monitor
+IQD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBI BDI BNA,evaluate named feed
+IRR,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBIIR BOTA CBA,evaluate named feed
+ISK,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,SBI BCU BDI,retain and monitor
+ITL,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+JMD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BOJA BDI BNA,evaluate named feed
+JOD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+JPY,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,AMCM BAM BANXICO,retain and monitor
+KES,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBK BDI BNA,evaluate named feed
+KGS,fiat,market,2026-12-20,yes,2026-12-20,within 5%,NBKR BDI CBA,evaluate named feed
+KHR,fiat,market,2026-12-20,yes,2026-12-20,within 5%,NBC BDI BNM,evaluate named feed
+KMF,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW NBP,evaluate named feed
+KPW,fiat,market,2026-12-20,yes,2026-12-20,over 5%,BOM CBKKW,review units
+KRW,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,AMCM BCBO BCEAO,retain and monitor
+KWD,fiat,bis-daily,2026-12-15,yes,2026-12-20,within 5%,CBKKW BAM BCCCD,retain and monitor
+KYD,fiat,market,2026-12-20,yes,2026-12-18,within 5%,BDI BOJA,evaluate named feed
+KZT,fiat,market,2026-12-20,yes,2026-12-20,within 5%,NBK BDI BNA,evaluate named feed
+LAK,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI BI CBKKW,evaluate named feed
+LBP,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDL BDI BNA,evaluate named feed
+LKR,fiat,bis-daily,2026-12-15,yes,2026-12-20,within 5%,CBSL BB BDI,retain and monitor
+LRD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW CBLLR,evaluate named feed
+LSL,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI BNA CBKKW,evaluate named feed
+LTL,retired,bis-daily,2014-12-31,no,,historical,,check historical units
+LUF,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+LVL,retired,bis-daily,2013-12-31,no,,historical,,check historical units
+LYD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBL BAM BCT,evaluate named feed
+MAD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BAM BCT BDI,evaluate named feed
+MDL,fiat,market,2026-12-20,yes,2026-12-20,within 5%,NBM BDI BNR,evaluate named feed
+MGA,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW NBP,evaluate named feed
+MKD,fiat,bis-daily,2026-12-10,yes,2026-12-20,within 5%,NBRM BDI BSH,retain and monitor
+MMK,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBM BDI BNM,evaluate named feed
+MNT,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BOM BDI CBKKW,evaluate named feed
+MOP,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+MRO,retired,bis-monthly,2024-08-01,no,,historical,,check cutoff
+MRU,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BAM BCT BDI,evaluate named feed
+MTL,retired,bis-daily,2007-12-31,no,,historical,,check historical units
+MUR,fiat,bis-daily,2026-12-15,yes,2026-12-20,within 5%,BOMU BDI BM,retain and monitor
+MVR,fiat,market,2026-12-20,yes,2026-12-20,within 5%,MMA BDI CBKKW,evaluate named feed
+MWK,fiat,market,2026-12-20,yes,2026-12-20,within 5%,RBM BDI BM,evaluate named feed
+MXN,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BANXICO BCBO BCC,retain and monitor
+MYR,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BNM AMCM BCU,retain and monitor
+MZN,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BM BDI BNA,evaluate named feed
+NAD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI BNA BOTA,evaluate named feed
+NGN,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBN BDI BNA,evaluate named feed
+NIO,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+NLG,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+NOK,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,NB AMCM BAM,retain and monitor
+NPR,fiat,market,2026-12-20,yes,2026-12-20,within 5%,NRB BDI BNM,evaluate named feed
+NZD,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,RBNZ AMCM BCEAO,retain and monitor
+OMR,fiat,bis-daily,2026-12-15,yes,2026-12-20,within 5%,,retain and monitor
+PAB,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW NBP,evaluate named feed
+PEN,fiat,bis-daily,2026-12-14,yes,2026-12-20,within 5%,BCRP BCBO BCP,retain and monitor
+PGK,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI BI CBKKW,evaluate named feed
+PHP,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BSP BDI BI,retain and monitor
+PKR,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI BNA BNM,evaluate named feed
+PLN,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,NBP BCEAO BDI,retain and monitor
+PTE,retired,bis-daily,1998-12-31,no,,historical,,check historical units
+PYG,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCP BCBO BCRA,evaluate named feed
+QAR,fiat,bis-daily,2026-12-15,yes,2026-12-20,within 5%,,retain and monitor
+RON,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BNR BDI BNA,retain and monitor
+RSD,fiat,bis-daily,2026-12-11,yes,2026-12-20,within 5%,NBS BCRA BDI,retain and monitor
+RUB,fiat,bis-daily,2026-12-15,yes,2026-12-20,within 5%,CBR BAM BCC,retain and monitor
+RWF,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BNRRW BCCCD BDI,evaluate named feed
+SAR,fiat,bis-daily,2026-12-11,yes,2026-12-20,within 5%,,retain and monitor
+SBD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW CBSL,evaluate named feed
+SCR,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBSSC BDI CBKKW,evaluate named feed
+SDG,fiat,market,2026-12-20,yes,2026-12-18,within 5%,BDI CBU CBUAE,evaluate named feed
+SEK,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,RB AMCM BAM,retain and monitor
+SGD,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,MAS AMCM BB,retain and monitor
+SHP,fiat,market,2026-12-20,yes,2026-12-18,within 5%,,verify peg or blend
+SIT,retired,bis-daily,2006-12-29,no,,historical,,check historical units
+SKK,retired,bis-daily,2008-12-31,no,,historical,,check historical units
+SLE,fiat,market,2026-12-20,yes,2026-12-18,within 5%,BDI BOG CBG,evaluate named feed
+SLL,retired,market,2026-12-20,no,,historical,,check cutoff
+SOS,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW NBP,evaluate named feed
+SRD,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBVS BDI CBKKW,evaluate named feed
+SSP,fiat,market,2026-12-20,yes,2026-12-18,within 5%,BDI NBP,evaluate named feed
+STD,retired,bis-monthly,2026-09-01,no,,historical,,check cutoff
+STN,fiat,market,2026-12-20,yes,2026-12-18,within 5%,,verify peg or blend
+SVC,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW NBP,evaluate named feed
+SYP,fiat,market,2026-12-20,yes,2026-12-20,over 5%,CBIIR CBKKW CBO,review units
+SZL,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI BM CBKKW,evaluate named feed
+THB,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,BOT BCEAO BDI,retain and monitor
+TJS,fiat,market,2026-12-20,yes,2026-12-20,within 5%,NBT BDI CBA,evaluate named feed
+TMT,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+TND,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCT BAM BDI,evaluate named feed
+TOP,fiat,market,2026-12-20,yes,2026-12-18,within 5%,NRBT BDI NBP,evaluate named feed
+TRY,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,TCMB BAM BCEAO,retain and monitor
+TTD,fiat,bis-daily,2026-12-14,yes,2026-12-18,within 5%,CBTT BCV BDI,retain and monitor
+TWD,fiat,bis-daily,2026-12-15,yes,2026-12-20,within 5%,AMCM BCP BDI,retain and monitor
+TZS,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BOTA BCCCD BDI,evaluate named feed
+UAH,fiat,bis-daily,2026-12-15,yes,2026-12-20,within 5%,NBU BDI BNA,retain and monitor
+UGX,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCCCD BDI BNRRW,evaluate named feed
+UYU,fiat,bis-daily,2026-12-11,yes,2026-12-20,within 5%,BCU BCBO BCP,retain and monitor
+UZS,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBU BDI CBA,evaluate named feed
+VEF,retired,bis-daily,2018-08-17,no,,historical,,check historical units
+VES,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCV BDI BNA,evaluate named feed
+VND,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BCRA BDI BI,evaluate named feed
+VUV,fiat,market,2026-12-20,yes,2026-12-18,within 5%,RBV BDI NBP,evaluate named feed
+WST,fiat,market,2026-12-20,yes,2026-12-20,within 5%,CBS BDI CBKKW,evaluate named feed
+XAF,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+XAG,metal,market,2026-12-20,yes,2026-12-20,within 5%,BCBO BOM BSH,compare metal reference
+XAU,metal,market,2026-12-20,yes,2026-12-20,within 5%,BCBO BCP BNR,compare metal reference
+XCD,fiat,market,2026-12-20,yes,2026-12-18,within 5%,BDI BOJA CBB,evaluate named feed
+XCG,fiat,market,2026-12-20,yes,2026-12-18,within 5%,BDI CBVS NBP,evaluate named feed
+XDR,sdr,bis-daily,2026-12-15,yes,2026-12-20,within 5%,BCBO BCCCD BCRA,verify IMF SDR
+XOF,fiat,market,2026-12-20,yes,2026-12-20,within 5%,,verify peg or blend
+XPF,fiat,market,2026-12-20,yes,2026-12-18,within 5%,BDI NBP,evaluate named feed
+YER,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BDI CBKKW CBO,evaluate named feed
+ZAR,fiat,ecb,2026-12-18,yes,2026-12-20,within 5%,SARB BAM BCCCD,retain and monitor
+ZMW,fiat,market,2026-12-20,yes,2026-12-20,within 5%,BOZ BCCCD BDI,evaluate named feed
+ZWG,fiat,market,2026-12-20,yes,2026-12-18,within 5%,BDI NBP,evaluate named feed
+ZWL,retired,market,2026-12-20,no,,historical,,check cutoff
