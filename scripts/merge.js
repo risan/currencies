@@ -1,6 +1,6 @@
 // Builds data/rates/<CODE>.csv (one series per currency, units per 1 USD) and data/currencies.json from the raw
 // series under data/sources/. Priority on a date: BIS daily, then ECB, then Coin Metrics (crypto). Monthly BIS averages cover the years before
-// any daily value. The unofficial market feed is used only when no official source has published a daily value in
+// any daily value; IMF monthly averages do the same for gold and silver. The unofficial market feed is used only when no official source has published a daily value in
 // the last 30 days, and only after the last official daily value.
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -34,7 +34,7 @@ function daysBefore(date, days) {
   return day.toISOString().slice(0, 10);
 }
 
-export function mergeSeries({ bisDaily = [], ecb = [], coinmetrics = [], bisMonthly = [], market = [] }, today) {
+export function mergeSeries({ bisDaily = [], ecb = [], coinmetrics = [], bisMonthly = [], imfMonthly = [], market = [] }, today) {
   const daily = new Map();
 
   for (const row of coinmetrics) {
@@ -63,9 +63,10 @@ export function mergeSeries({ bisDaily = [], ecb = [], coinmetrics = [], bisMont
 
   const rows = [...daily.values()].sort((a, b) => a.date.localeCompare(b.date));
   const firstDaily = rows[0]?.date;
-  const monthly = bisMonthly
-    .filter((row) => !firstDaily || row.date < firstDaily)
-    .map((row) => ({ ...row, source: 'bis-monthly' }));
+  const monthly = [
+    ...bisMonthly.map((row) => ({ ...row, source: 'bis-monthly' })),
+    ...imfMonthly.map((row) => ({ ...row, source: 'imf-monthly' })),
+  ].filter((row) => !firstDaily || row.date < firstDaily);
 
   return [...monthly, ...rows];
 }
@@ -80,7 +81,7 @@ export function describe(code, rows) {
     start: rows[0].date,
     end: latest.date,
     latest: { date: latest.date, value: latest.value, source: latest.source },
-    frequency: latest.source === 'bis-monthly' ? 'monthly' : 'daily',
+    frequency: latest.source.endsWith('-monthly') ? 'monthly' : 'daily',
     sources: [...new Set(rows.map((row) => row.source))],
     official: latest.source !== 'market',
   };
@@ -88,7 +89,7 @@ export function describe(code, rows) {
 
 async function main() {
   const today = new Date().toISOString().slice(0, 10);
-  const folders = { bisDaily: 'bis-daily', ecb: 'ecb', coinmetrics: 'coinmetrics', bisMonthly: 'bis-monthly', market: 'market' };
+  const folders = { bisDaily: 'bis-daily', ecb: 'ecb', coinmetrics: 'coinmetrics', bisMonthly: 'bis-monthly', imfMonthly: 'imf-monthly', market: 'market' };
   const codes = new Set();
 
   for (const folder of Object.values(folders)) {
@@ -110,7 +111,7 @@ async function main() {
 
     // The market feed lists every ISO code; a code with no official history at all is kept only for metals,
     // crypto, and the SDR, so the list holds currencies a reputable source has published.
-    const hasOfficial = inputs.bisDaily.length + inputs.ecb.length + inputs.coinmetrics.length + inputs.bisMonthly.length > 0;
+    const hasOfficial = inputs.bisDaily.length + inputs.ecb.length + inputs.coinmetrics.length + inputs.bisMonthly.length + inputs.imfMonthly.length > 0;
 
     if (!hasOfficial && kindOf(code) === 'fiat' && !Intl.supportedValuesOf('currency').includes(code)) {
       continue;

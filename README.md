@@ -28,7 +28,7 @@ Everything is free to use with no API key or login:
 |---|---|
 | `data/currencies.json` | One entry per currency: `code`, `name`, `kind` (`fiat`, `retired`, `sdr`, `metal`, `crypto`), `start`, `end`, `latest` (`date`, `value`, `source`), `frequency`, `sources`, and `official` (whether the latest value is from an official source) |
 | `data/sources.json` | Every source: `id`, `name`, `url`, `official`, `frequency` |
-| `data/sources/<source>/<CODE>.csv` | Raw series from each source (`bis-daily`, `bis-monthly`, `ecb`, `market`), `date,value`, units per 1 USD |
+| `data/sources/<source>/<CODE>.csv` | Raw series from each source (`bis-daily`, `bis-monthly`, `ecb`, `coinmetrics`, `imf-monthly`, `market`), `date,value`, units per 1 USD |
 | `data/rates/<CODE>.csv` | The history of one currency, oldest first, with the header `date,value,source` |
 
 Every value is **units of the currency per 1 USD**. USD is the base: it has no file and is always 1 (the site and `/api/currencies.json` list it anyway). Older dates are monthly averages dated the first of the month (source `bis-monthly`); later dates are daily. The source `market` is an unofficial aggregator and is labeled "unofficial" wherever its values are shown.
@@ -70,6 +70,8 @@ GitHub Actions runs the scrapers every day and commits any changes to `data/`. T
 ```bash
 npm run scrape:bis      # BIS (monthly and daily)
 npm run scrape:ecb      # ECB euro reference rates
+npm run scrape:coinmetrics  # Coin Metrics BTC and ETH daily prices (from 2010 and 2015)
+npm run scrape:imf          # IMF monthly gold and silver prices (from 1992)
 npm run scrape:market   # Free market aggregator (unofficial)
 npm run merge           # Merge all sources into data/currencies.json and data/rates/
 ```
@@ -86,7 +88,7 @@ Retired euro-area currencies (DEM, FRF, ITL, and 17 more) are rebuilt from BIS's
 
 ## Deployment
 
-The site is a set of static assets served by a Cloudflare Worker with no script (`wrangler.toml`: name `currencies`, assets from `./dist`, `not_found_handling = "404-page"`, custom domain `fx.risanb.com`). Cloudflare Workers Builds deploys from `main`:
+The site is a set of static assets served by a Cloudflare Worker with no script (`wrangler.toml`: name `currencies`, assets from `./dist`, `not_found_handling = "404-page"`). The custom domain `fx.risanb.com` is attached to the Worker in Cloudflare, not in `wrangler.toml`. Cloudflare Workers Builds deploys from `main` after every push, including the data commits:
 
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`

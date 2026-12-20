@@ -58,3 +58,12 @@ test('Coin Metrics gives crypto an official daily history, so the market feed st
 
   assert.deepEqual(rows.map((row) => row.source), ['coinmetrics', 'coinmetrics']);
 });
+
+test('IMF monthly metal prices cover the years before the market feed starts', () => {
+  const rows = mergeSeries({
+    imfMonthly: [{ date: '1992-01-01', value: 0.0028 }, { date: '2026-11-01', value: 0.00026 }],
+    market: [{ date: '2024-03-02', value: 0.00048 }],
+  }, TODAY);
+
+  assert.deepEqual(rows.map((row) => row.source), ['imf-monthly', 'market']);
+});

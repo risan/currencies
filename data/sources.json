@@ -28,6 +28,13 @@
     "frequency": "daily"
   },
   {
+    "id": "imf-monthly",
+    "name": "IMF Primary Commodity Prices, monthly average (gold, silver)",
+    "url": "https://data.imf.org/en/datasets/IMF.RES:PCPS",
+    "official": true,
+    "frequency": "monthly"
+  },
+  {
     "id": "market",
     "name": "Free market aggregator (fawazahmed0 exchange-api), unofficial",
     "url": "https://github.com/fawazahmed0/exchange-api",

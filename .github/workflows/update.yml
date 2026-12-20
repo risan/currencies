@@ -45,6 +45,11 @@ jobs:
         if: success() || failure()
         run: node scrapers/coinmetrics.js
 
+      - name: IMF metals
+        id: imf
+        if: success() || failure()
+        run: node scrapers/imf.js
+
       - name: Market feed
         id: market
         if: success() || failure()
@@ -77,6 +82,7 @@ jobs:
             echo "| BIS | ${{ steps.bis.outcome }} |"
             echo "| ECB | ${{ steps.ecb.outcome }} |"
             echo "| Coin Metrics | ${{ steps.coinmetrics.outcome }} |"
+            echo "| IMF metals | ${{ steps.imf.outcome }} |"
             echo "| Market feed | ${{ steps.market.outcome }} |"
             echo "| Merge | ${{ steps.merge.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"
