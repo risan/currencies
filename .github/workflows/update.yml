@@ -40,6 +40,11 @@ jobs:
         if: success() || failure()
         run: node scrapers/ecb.js
 
+      - name: Coin Metrics
+        id: coinmetrics
+        if: success() || failure()
+        run: node scrapers/coinmetrics.js
+
       - name: Market feed
         id: market
         if: success() || failure()
@@ -71,6 +76,7 @@ jobs:
             echo "|---|---|"
             echo "| BIS | ${{ steps.bis.outcome }} |"
             echo "| ECB | ${{ steps.ecb.outcome }} |"
+            echo "| Coin Metrics | ${{ steps.coinmetrics.outcome }} |"
             echo "| Market feed | ${{ steps.market.outcome }} |"
             echo "| Merge | ${{ steps.merge.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"

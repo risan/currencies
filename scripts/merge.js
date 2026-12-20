@@ -1,5 +1,5 @@
 // Builds data/rates/<CODE>.csv (one series per currency, units per 1 USD) and data/currencies.json from the raw
-// series under data/sources/. Priority on a date: BIS daily, then ECB. Monthly BIS averages cover the years before
+// series under data/sources/. Priority on a date: BIS daily, then ECB, then Coin Metrics (crypto). Monthly BIS averages cover the years before
 // any daily value. The unofficial market feed is used only when no official source has published a daily value in
 // the last 30 days, and only after the last official daily value.
 import { rm } from 'node:fs/promises';
@@ -34,8 +34,12 @@ function daysBefore(date, days) {
   return day.toISOString().slice(0, 10);
 }
 
-export function mergeSeries({ bisDaily = [], ecb = [], bisMonthly = [], market = [] }, today) {
+export function mergeSeries({ bisDaily = [], ecb = [], coinmetrics = [], bisMonthly = [], market = [] }, today) {
   const daily = new Map();
+
+  for (const row of coinmetrics) {
+    daily.set(row.date, { ...row, source: 'coinmetrics' });
+  }
 
   for (const row of ecb) {
     daily.set(row.date, { ...row, source: 'ecb' });
@@ -84,7 +88,7 @@ export function describe(code, rows) {
 
 async function main() {
   const today = new Date().toISOString().slice(0, 10);
-  const folders = { bisDaily: 'bis-daily', ecb: 'ecb', bisMonthly: 'bis-monthly', market: 'market' };
+  const folders = { bisDaily: 'bis-daily', ecb: 'ecb', coinmetrics: 'coinmetrics', bisMonthly: 'bis-monthly', market: 'market' };
   const codes = new Set();
 
   for (const folder of Object.values(folders)) {
@@ -106,7 +110,7 @@ async function main() {
 
     // The market feed lists every ISO code; a code with no official history at all is kept only for metals,
     // crypto, and the SDR, so the list holds currencies a reputable source has published.
-    const hasOfficial = inputs.bisDaily.length + inputs.ecb.length + inputs.bisMonthly.length > 0;
+    const hasOfficial = inputs.bisDaily.length + inputs.ecb.length + inputs.coinmetrics.length + inputs.bisMonthly.length > 0;
 
     if (!hasOfficial && kindOf(code) === 'fiat' && !Intl.supportedValuesOf('currency').includes(code)) {
       continue;

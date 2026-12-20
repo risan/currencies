@@ -418,18 +418,18 @@
     "code": "BTC",
     "name": "Bitcoin",
     "kind": "crypto",
-    "start": "2024-03-02",
-    "end": "2026-12-20",
+    "start": "2010-07-18",
+    "end": "2026-12-19",
     "latest": {
-      "date": "2026-12-20",
-      "value": 0.00002156014,
-      "source": "market"
+      "date": "2026-12-19",
+      "value": 0.00002124492,
+      "source": "coinmetrics"
     },
     "frequency": "daily",
     "sources": [
-      "market"
+      "coinmetrics"
     ],
-    "official": false
+    "official": true
   },
   {
     "code": "BTN",
@@ -902,18 +902,18 @@
     "code": "ETH",
     "name": "Ethereum",
     "kind": "crypto",
-    "start": "2024-03-02",
-    "end": "2026-12-20",
+    "start": "2015-08-08",
+    "end": "2026-12-19",
     "latest": {
-      "date": "2026-12-20",
-      "value": 0.0006472718,
-      "source": "market"
+      "date": "2026-12-19",
+      "value": 0.0006397107,
+      "source": "coinmetrics"
     },
     "frequency": "daily",
     "sources": [
-      "market"
+      "coinmetrics"
     ],
-    "official": false
+    "official": true
   },
   {
     "code": "EUR",

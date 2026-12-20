@@ -8,6 +8,7 @@
   "scripts": {
     "scrape:bis": "node scrapers/bis.js",
     "scrape:ecb": "node scrapers/ecb.js",
+    "scrape:coinmetrics": "node scrapers/coinmetrics.js",
     "scrape:market": "node scrapers/market.js",
     "merge": "node scripts/merge.js",
     "dev": "astro dev",

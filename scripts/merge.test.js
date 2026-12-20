@@ -49,3 +49,12 @@ test('kinds separate retired currencies, metals, crypto, and the SDR', () => {
   assert.equal(kindOf('XDR'), 'sdr');
   assert.equal(kindOf('IDR'), 'fiat');
 });
+
+test('Coin Metrics gives crypto an official daily history, so the market feed stays out', () => {
+  const rows = mergeSeries({
+    coinmetrics: [{ date: '2010-07-18', value: 11 }, { date: '2026-12-19', value: 0.00001 }],
+    market: [{ date: '2026-12-20', value: 0.00001 }],
+  }, TODAY);
+
+  assert.deepEqual(rows.map((row) => row.source), ['coinmetrics', 'coinmetrics']);
+});
