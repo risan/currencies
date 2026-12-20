@@ -28,10 +28,10 @@ Everything is free to use with no API key or login:
 |---|---|
 | `data/currencies.json` | One entry per currency: `code`, `name`, `kind` (`fiat`, `retired`, `sdr`, `metal`, `crypto`), `start`, `end`, `latest` (`date`, `value`, `source`), `frequency`, `sources`, and `official` (whether the latest value is from an official source) |
 | `data/sources.json` | Every source: `id`, `name`, `url`, `official`, `frequency` |
-| `data/sources/<source>/<CODE>.csv` | Raw series from each source (`bis-daily`, `bis-monthly`, `ecb`, `coinmetrics`, `imf-monthly`, `market`), `date,value`, units per 1 USD |
+| `data/sources/<source>/<CODE>.csv` | Raw series from each source (`bis-daily`, `bis-monthly`, `ecb`, `coinmetrics`, `imf-monthly`, `worldbank-monthly`, `yahoo`, `market`), `date,value`, units per 1 USD |
 | `data/rates/<CODE>.csv` | The history of one currency, oldest first, with the header `date,value,source` |
 
-Every value is **units of the currency per 1 USD**. USD is the base: it has no file and is always 1 (the site and `/api/currencies.json` list it anyway). Older dates are monthly averages dated the first of the month (source `bis-monthly`); later dates are daily. The source `market` is an unofficial aggregator and is labeled "unofficial" wherever its values are shown.
+Every value is **units of the currency per 1 USD**. USD is the base: it has no file and is always 1 (the site and `/api/currencies.json` list it anyway). Older dates are monthly averages dated the first of the month (`bis-monthly`, `imf-monthly`, `worldbank-monthly`); later dates are daily. The sources `market` and `yahoo` are unofficial and are labeled "unofficial" wherever their values are shown.
 
 The explorer computes any pair as a cross rate, `value(quote) / value(base)`, on the dates both currencies have. When a series is monthly at a date, the pair is aligned on that month.
 
@@ -72,17 +72,19 @@ npm run scrape:bis      # BIS (monthly and daily)
 npm run scrape:ecb      # ECB euro reference rates
 npm run scrape:coinmetrics  # Coin Metrics BTC and ETH daily prices (from 2010 and 2015)
 npm run scrape:imf          # IMF monthly gold and silver prices (from 1992)
-npm run scrape:market   # Free market aggregator (unofficial)
-npm run merge           # Merge all sources into data/currencies.json and data/rates/
+npm run scrape:worldbank    # World Bank Pink Sheet monthly gold and silver prices (from 1960)
+npm run scrape:yahoo        # Yahoo Finance daily gold and silver futures (from 2000-08, unofficial)
+npm run scrape:market       # Free market aggregator (unofficial)
+npm run merge               # Merge all sources into data/currencies.json and data/rates/
 ```
 
 The workflow ([`.github/workflows/update.yml`](.github/workflows/update.yml)) runs at 04:20 and 16:20 UTC. Each source runs even when another fails; a failed source shows red in the run, and the merge still uses the files already in `data/sources/`.
 
 How the merge picks one value per date (`scripts/merge.js`):
 
-1. BIS daily wins, then ECB (the ECB fills the last few days, because BIS daily data lags about 5 days).
-2. BIS monthly averages (dated the 1st of the month) cover the years before the first daily value.
-3. The unofficial market feed is used only when no official source has a daily value from the last 30 days, and only for dates after the last official daily value. Those rows have `source = market`.
+1. Official daily sources win in order: BIS daily, then ECB (which fills the last few days because BIS daily data lags about 5 days), then Coin Metrics (crypto).
+2. Monthly averages (dated the 1st of the month) cover the years before the first daily value: BIS monthly, then IMF monthly, then World Bank Pink Sheet monthly (gold and silver from 1960).
+3. When no official source has a daily value from the last 30 days, unofficial daily feeds fill dates after the last official daily value (`market` wins over `yahoo` futures on shared dates, so `yahoo` fills 2000-08 to 2024-03 and any missing `market` day).
 
 Retired euro-area currencies (DEM, FRF, ITL, and 17 more) are rebuilt from BIS's euro-converted history with the EU's irrevocable conversion rates, up to the day each country adopted the euro.
 

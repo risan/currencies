@@ -67,3 +67,56 @@ test('IMF monthly metal prices cover the years before the market feed starts', (
 
   assert.deepEqual(rows.map((row) => row.source), ['imf-monthly', 'market']);
 });
+
+test('metals merge World Bank, IMF, Yahoo futures, and market feed without duplicate dates', () => {
+  const rows = mergeSeries({
+    worldbankMonthly: [
+      { date: '1960-01-01', value: 0.02857 },
+      { date: '1992-01-01', value: 0.00282 },
+    ],
+    imfMonthly: [
+      { date: '1992-01-01', value: 0.002819 },
+      { date: '2000-08-01', value: 0.00364 },
+      { date: '2000-09-01', value: 0.00365 },
+    ],
+    yahoo: [
+      { date: '2000-08-30', value: 0.003651 },
+      { date: '2024-03-01', value: 0.000478 },
+      { date: '2024-03-04', value: 0.00047 },
+    ],
+    market: [
+      { date: '2024-03-02', value: 0.00048 },
+      { date: '2024-03-04', value: 0.000481 },
+    ],
+  }, TODAY);
+
+  assert.deepEqual(
+    rows.map((row) => [row.date, row.source]),
+    [
+      ['1960-01-01', 'worldbank-monthly'],
+      ['1992-01-01', 'imf-monthly'],
+      ['2000-08-01', 'imf-monthly'],
+      ['2000-08-30', 'yahoo'],
+      ['2024-03-01', 'yahoo'],
+      ['2024-03-02', 'market'],
+      ['2024-03-04', 'market'],
+    ],
+  );
+  assert.equal(rows[1].value, 0.002819);
+  assert.equal(rows.at(-1).value, 0.000481);
+});
+
+test('Yahoo futures are marked unofficial and ignored while an official daily source is current', () => {
+  const yahooOnly = mergeSeries({
+    yahoo: [{ date: '2026-12-18', value: 0.00027 }],
+  }, TODAY);
+
+  assert.equal(describe('XAU', yahooOnly).official, false);
+
+  const withOfficial = mergeSeries({
+    ecb: [{ date: '2026-12-18', value: 1 }],
+    yahoo: [{ date: '2026-12-19', value: 2 }],
+  }, TODAY);
+
+  assert.deepEqual(withOfficial.map((row) => row.source), ['ecb']);
+});

@@ -50,6 +50,16 @@ jobs:
         if: success() || failure()
         run: node scrapers/imf.js
 
+      - name: World Bank metals
+        id: worldbank
+        if: success() || failure()
+        run: node scrapers/worldbank.js
+
+      - name: Yahoo metals
+        id: yahoo
+        if: success() || failure()
+        run: node scrapers/yahoo.js
+
       - name: Market feed
         id: market
         if: success() || failure()
@@ -83,6 +93,8 @@ jobs:
             echo "| ECB | ${{ steps.ecb.outcome }} |"
             echo "| Coin Metrics | ${{ steps.coinmetrics.outcome }} |"
             echo "| IMF metals | ${{ steps.imf.outcome }} |"
+            echo "| World Bank metals | ${{ steps.worldbank.outcome }} |"
+            echo "| Yahoo metals | ${{ steps.yahoo.outcome }} |"
             echo "| Market feed | ${{ steps.market.outcome }} |"
             echo "| Merge | ${{ steps.merge.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"

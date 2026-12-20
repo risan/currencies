@@ -29,6 +29,31 @@ export async function fetchText(url, { headers = {}, attempts = 4 } = {}) {
   throw lastError;
 }
 
+export async function fetchBuffer(url, { headers = {}, attempts = 4 } = {}) {
+  let lastError;
+
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT, ...headers } });
+
+      if (response.status === 404) {
+        return null;
+      }
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} for ${url}`);
+      }
+
+      return Buffer.from(await response.arrayBuffer());
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+    }
+  }
+
+  throw lastError;
+}
+
 export function parseCsv(text) {
   const lines = text.trim().split(/\r?\n/);
   const header = splitCsvLine(lines[0]);

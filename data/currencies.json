@@ -3146,7 +3146,7 @@
     "code": "XAG",
     "name": "Silver (troy ounce)",
     "kind": "metal",
-    "start": "1992-01-01",
+    "start": "1960-01-01",
     "end": "2026-12-20",
     "latest": {
       "date": "2026-12-20",
@@ -3155,7 +3155,9 @@
     },
     "frequency": "daily",
     "sources": [
+      "worldbank-monthly",
       "imf-monthly",
+      "yahoo",
       "market"
     ],
     "official": false
@@ -3164,7 +3166,7 @@
     "code": "XAU",
     "name": "Gold (troy ounce)",
     "kind": "metal",
-    "start": "1992-01-01",
+    "start": "1960-01-01",
     "end": "2026-12-20",
     "latest": {
       "date": "2026-12-20",
@@ -3173,7 +3175,9 @@
     },
     "frequency": "daily",
     "sources": [
+      "worldbank-monthly",
       "imf-monthly",
+      "yahoo",
       "market"
     ],
     "official": false

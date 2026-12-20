@@ -10,6 +10,8 @@
     "scrape:ecb": "node scrapers/ecb.js",
     "scrape:coinmetrics": "node scrapers/coinmetrics.js",
     "scrape:imf": "node scrapers/imf.js",
+    "scrape:worldbank": "node scrapers/worldbank.js",
+    "scrape:yahoo": "node scrapers/yahoo.js",
     "scrape:market": "node scrapers/market.js",
     "merge": "node scripts/merge.js",
     "dev": "astro dev",
