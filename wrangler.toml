@@ -1,7 +1,7 @@
 # Must match the Worker name you create in the Cloudflare dashboard.
 name = "currencies"
 compatibility_date = "2026-12-01"
-routes = [{ pattern = "fx.risanb.com", custom_domain = true }]
+routes = [{ pattern = "fx.risanb.com", custom_domain = true, zone_name = "risanb.com" }]
 
 [assets]
 directory = "./dist"
