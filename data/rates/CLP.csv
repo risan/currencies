@@ -306,7 +306,6 @@ date,value,source
 1982-05-01,39,bis-monthly
 1982-06-01,43.02,bis-monthly
 1982-07-01,46.65,bis-monthly
-1982-08-01,57.804706,bis-monthly
 1982-08-09,55.65,bis-daily
 1982-08-10,62.79,bis-daily
 1982-08-11,64.07,bis-daily
@@ -11368,3 +11367,6 @@ date,value,source
 2026-12-11,1029.09,bis-daily
 2026-12-14,1031.2,bis-daily
 2026-12-15,1030.7,bis-daily
+2026-12-16,1023.86,imf-daily
+2026-12-17,1009.79,imf-daily
+2026-12-18,1012.7,imf-daily

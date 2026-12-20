@@ -3,7 +3,7 @@ name: Update data
 on:
   schedule:
     # 16:20 UTC, after the ECB publishes its reference rates (about 15:00 UTC), and 04:20 UTC to catch BIS and
-    # market updates that land overnight.
+    # reference updates that land overnight.
     - cron: "20 16 * * *"
     - cron: "20 4 * * *"
   workflow_dispatch:
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +27,7 @@ jobs:
           node-version-file: .node-version
 
       - name: Test scrapers and merge
-        run: node --test --test-concurrency=2 scrapers/*.test.js scripts/*.test.js
+        run: npm test
 
       # Each source runs even when an earlier one failed; a failed step shows red and fails the run.
       - name: BIS
@@ -55,23 +55,28 @@ jobs:
         if: success() || failure()
         run: node scrapers/worldbank.js
 
-      - name: Yahoo metals
-        id: yahoo
+      - name: IMF daily
+        id: imf-daily
         if: success() || failure()
-        run: node scrapers/yahoo.js
+        run: node scrapers/imf-daily.js
 
-      - name: Market feed
-        id: market
+      - name: Frankfurter references
+        id: frankfurter
         if: success() || failure()
-        run: node scrapers/market.js
+        run: node scrapers/frankfurter.js
 
       - name: Merge
         id: merge
         if: success() || failure()
         run: node scripts/merge.js
 
-      - name: Commit data
+      - name: Validate publication
+        id: validate
         if: (success() || failure()) && steps.merge.outcome == 'success'
+        run: npm run validate
+
+      - name: Commit data
+        if: success() && steps.validate.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -94,7 +99,8 @@ jobs:
             echo "| Coin Metrics | ${{ steps.coinmetrics.outcome }} |"
             echo "| IMF metals | ${{ steps.imf.outcome }} |"
             echo "| World Bank metals | ${{ steps.worldbank.outcome }} |"
-            echo "| Yahoo metals | ${{ steps.yahoo.outcome }} |"
-            echo "| Market feed | ${{ steps.market.outcome }} |"
+            echo "| IMF daily | ${{ steps.imf-daily.outcome }} |"
+            echo "| Frankfurter references | ${{ steps.frankfurter.outcome }} |"
             echo "| Merge | ${{ steps.merge.outcome }} |"
+            echo "| Validation | ${{ steps.validate.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"

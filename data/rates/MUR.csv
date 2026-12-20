@@ -553,7 +553,6 @@ date,value,source
 2002-12-01,29.3501,bis-monthly
 2003-01-01,28.5864,bis-monthly
 2003-02-01,27.5778,bis-monthly
-2003-03-01,27.200825,bis-monthly
 2003-03-03,27.4702,bis-daily
 2003-03-04,27.4153,bis-daily
 2003-03-05,27.3937,bis-daily
@@ -5997,3 +5996,6 @@ date,value,source
 2026-12-11,47.1815,bis-daily
 2026-12-14,47.3173,bis-daily
 2026-12-15,47.4085,bis-daily
+2026-12-16,47.6507,imf-daily
+2026-12-17,47.7243,imf-daily
+2026-12-18,47.7487,imf-daily

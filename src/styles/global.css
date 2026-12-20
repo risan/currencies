@@ -528,6 +528,18 @@ th[aria-sort='descending'] button::after {
   font-weight: 600;
 }
 
+.stats dd:has(.stat-value) {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+}
+
+#chart-provenance {
+  margin-block: var(--s-3);
+  overflow-wrap: anywhere;
+}
+
 .stat-value {
   font-size: var(--fs-lg);
   font-variant-numeric: tabular-nums;
@@ -568,6 +580,18 @@ th[aria-sort='descending'] button::after {
 }
 
 @media (max-width: 719px) {
+  .site-header .wrap {
+    padding-block: var(--s-2);
+  }
+
+  .site-nav {
+    order: 1;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+
   h1 {
     font-size: var(--fs-lg);
   }

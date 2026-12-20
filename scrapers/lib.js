@@ -9,7 +9,7 @@ export async function fetchText(url, { headers = {}, attempts = 4 } = {}) {
 
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT, ...headers } });
+      const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT, ...headers }, signal: AbortSignal.timeout(90000) });
 
       if (response.status === 404) {
         return null;
@@ -34,7 +34,7 @@ export async function fetchBuffer(url, { headers = {}, attempts = 4 } = {}) {
 
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT, ...headers } });
+      const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT, ...headers }, signal: AbortSignal.timeout(90000) });
 
       if (response.status === 404) {
         return null;

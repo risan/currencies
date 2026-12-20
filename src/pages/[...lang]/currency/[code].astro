@@ -13,7 +13,9 @@ const locale = Astro.currentLocale ?? 'en';
 const t = translator(locale);
 const currencies = loadCurrencies();
 const currency = currencies.find((candidate) => currencySlug(candidate.code) === Astro.params.code);
-const sourcesById = new Map(loadSources().map((source) => [source.id, source]));
+const sources = loadSources();
+const sourcesById = new Map(sources.map((source) => [source.id, source]));
+const sourceMetadata = Object.fromEntries(sources.map(({ id, name, official }) => [id, { name, official }]));
 const hasRates = hasRatesFile(currency.code);
 const recentRows = hasRates ? readRateRows(currency.code).slice(-30).reverse() : [];
 const defaultBase = currency.code === 'USD' ? 'EUR' : 'USD';
@@ -35,7 +37,7 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
         <dd>
           <span class="stat-value" id="latest-value">{formatRate(currency.latest.value, locale)}</span>
           <span id="latest-pair" class="muted">{t('rate_per', { code: currency.code, base: 'USD' })}</span>
-          {!currency.official && <span class="badge badge-unofficial" title={t('unofficial_hint')}>{t('unofficial')}</span>}
+          <span id="latest-status" hidden={currency.official} class="badge badge-unofficial" title={t('unofficial_hint')}>{t('unofficial')}</span>
           <span class="muted" id="latest-date">{t('as_of', { date: formatDate(currency.latest.date, locale) })}</span>
         </dd>
       </div>
@@ -43,6 +45,10 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
       <div><dt>{t('data_range')}</dt><dd>{range}</dd></div>
       <div><dt>{t('frequency_label')}</dt><dd>{t(`freq_${currency.frequency}`)}</dd></div>
     </dl>
+    {['IQD', 'LRD', 'ZMW'].includes(currency.code) && <p class="muted">{t('historical_break')}</p>}
+    {currency.code === 'SYP' && <p class="muted">{t('currency_syp_note')}</p>}
+    {['KPW', 'IRR', 'YER'].includes(currency.code) && <p class="muted">{t('currency_reference_note')}</p>}
+    {['XAU', 'XAG'].includes(currency.code) && <p class="muted">{t('currency_metal_note')}</p>}
   </div>
 
   <section
@@ -55,6 +61,16 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     data-empty-template={t('chart_empty', { code: '{code}', base: '{base}' })}
     data-error={t('chart_error')}
     data-loading={t('chart_loading')}
+    data-source-map={JSON.stringify(sourceMetadata)}
+    data-breaks={JSON.stringify(Object.fromEntries(currencies.filter((item) => item.breaks).map((item) => [item.code, item.breaks.map((entry) => entry.date)])))}
+    data-computed-template={t('chart_computed', { quoteValue: '{quoteValue}', quote: '{quote}', baseValue: '{baseValue}', base: '{base}', rate: '{rate}' })}
+    data-quote-basis-template={t('chart_quote_basis', { code: '{code}', basis: '{basis}', sources: '{sources}' })}
+    data-base-basis-template={t('chart_base_basis', { code: '{code}', basis: '{basis}', sources: '{sources}' })}
+    data-daily-basis-template={t('chart_daily_basis', { date: '{date}' })}
+    data-monthly-basis-template={t('chart_monthly_basis', { date: '{date}' })}
+    data-daily-mean-basis-template={t('chart_daily_mean_basis', { start: '{start}', end: '{end}' })}
+    data-unit-basis={t('chart_unit_basis')}
+    data-observations-template={t('chart_observations', { quote: '{quote}', quoteDate: '{quoteDate}', base: '{base}', baseDate: '{baseDate}', sharedDate: '{sharedDate}' })}
   >
     <div class="toolbar">
       <label class="field">
@@ -77,7 +93,9 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     <div class="chart-panel">
       <div class="chart" id="chart" role="img" aria-label={t('chart_label')}></div>
       <p class="chart-message" id="chart-message">{t('chart_loading')}</p>
+      <button type="button" class="button" id="chart-retry" hidden>{t('chart_retry')}</button>
     </div>
+    <div class="muted" id="chart-provenance" aria-live="polite"></div>
     <p class="muted">{t('chart_note')}</p>
   </section>
 
@@ -129,16 +147,19 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
   import uPlot from 'uplot';
   import 'uplot/dist/uPlot.min.css';
   import { formatDate, formatRate } from '../../../lib/format.js';
-  import { crossRates, prepareSeries } from '../../../lib/rates.js';
+  import { crossRates, prepareSeries, rangeCutoffDate } from '../../../lib/rates.js';
 
   const root = document.querySelector('#chart-root');
   const { code, locale, defaultBase } = root.dataset;
   const chartElement = document.querySelector('#chart');
   const message = document.querySelector('#chart-message');
+  const retryButton = document.querySelector('#chart-retry');
+  const provenance = document.querySelector('#chart-provenance');
   const baseSelect = document.querySelector('#base');
   const rangeButtons = [...document.querySelectorAll('#ranges button')];
-  const RANGE_YEARS = { '1M': 1 / 12, '1Y': 1, '5Y': 5, '10Y': 10 };
   const seriesCache = new Map();
+  const sourceMap = JSON.parse(root.dataset.sourceMap);
+  const seriesBreaks = JSON.parse(root.dataset.breaks);
 
   let points = [];
   let chart = null;
@@ -150,39 +171,63 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     }
 
     if (!seriesCache.has(seriesCode)) {
-      seriesCache.set(seriesCode, fetch(`/api/rates/${seriesCode}.json`).then((response) => {
+      const request = fetch(`/api/rates/${seriesCode}.json`).then((response) => {
         if (!response.ok) {
           throw new Error(`${seriesCode}: ${response.status}`);
         }
 
         return response.json();
-      }).then(prepareSeries));
+      }).then(prepareSeries).catch((error) => {
+        seriesCache.delete(seriesCode);
+
+        throw error;
+      });
+
+      seriesCache.set(seriesCode, request);
     }
 
     return seriesCache.get(seriesCode);
   }
 
   const secondsOf = (date) => Date.parse(`${date}T00:00:00Z`) / 1000;
-
-  function cutoffDate(rangeName) {
-    const last = new Date(`${points.at(-1)[0]}T00:00:00Z`);
-
-    if (rangeName === '1M') {
-      last.setUTCMonth(last.getUTCMonth() - 1);
-    } else {
-      last.setUTCFullYear(last.getUTCFullYear() - RANGE_YEARS[rangeName]);
-    }
-
-    return last.toISOString().slice(0, 10);
-  }
+  const cutoffDate = (rangeName) => rangeCutoffDate(points.at(-1).date, rangeName);
+  const fillTemplate = (template, params) => template.replace(/\{(\w+)\}/g, (_, key) => String(params[key] ?? ''));
 
   const cssColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  const compactAxis = new Intl.NumberFormat(locale, { notation: 'scientific', maximumSignificantDigits: 5 });
+
+  function axisLabel(tick) {
+    const label = formatRate(tick, locale);
+    return label.length > 10 ? compactAxis.format(tick) : label;
+  }
 
   function drawChart() {
     chart?.destroy();
     chart = null;
 
-    const visible = range === 'Max' ? points : points.filter(([date]) => date >= cutoffDate(range));
+    const cutoff = cutoffDate(range);
+    const visible = cutoff ? points.filter(({ date }) => date >= cutoff) : points;
+    const times = [];
+    const values = [];
+    const legs = [code, baseSelect.value];
+    const breaks = legs.flatMap((leg) => seriesBreaks[leg] ?? []).map(secondsOf);
+
+    for (const observation of visible) {
+      const time = secondsOf(observation.date);
+      const previous = times.at(-1);
+      const monthly = [observation.base, observation.quote].some((leg) => leg.kind === 'monthly-value');
+      const unitBreak = breaks.some((boundary) => previous < boundary && time >= boundary);
+
+      if (unitBreak || time - previous > (monthly ? 45 : 10) * 86400) {
+        times.push((previous + time) / 2);
+        values.push(null);
+      }
+
+      times.push(time);
+      values.push(observation.value);
+    }
+
     const axis = { stroke: cssColor('--muted'), grid: { stroke: cssColor('--grid'), width: 1 }, ticks: { stroke: cssColor('--grid'), width: 1 } };
 
     chart = new uPlot(
@@ -194,15 +239,15 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
           { value: (_, seconds) => (seconds === null ? '–' : formatDate(new Date(seconds * 1000).toISOString().slice(0, 10), locale)) },
           { label: `${code}/${baseSelect.value}`, stroke: cssColor('--series'), width: 1.5, points: { show: false }, value: (_, value) => (value === null ? '–' : formatRate(value, locale)) },
         ],
-        axes: [axis, { ...axis, size: 72, values: (_, ticks) => ticks.map((tick) => formatRate(tick, locale)) }],
+        axes: [axis, { ...axis, size: 94, values: (_, ticks) => ticks.map(axisLabel) }],
       },
-      [visible.map(([date]) => secondsOf(date)), visible.map(([, value]) => value)],
+      [times, values],
       chartElement,
     );
   }
 
   function updateRangeButtons() {
-    const first = points[0][0];
+    const first = points[0].date;
 
     for (const button of rangeButtons) {
       const reachesBack = button.dataset.range === 'Max' || first <= cutoffDate(button.dataset.range);
@@ -212,20 +257,91 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     }
   }
 
-  function showLatest(base) {
-    const [date, value] = points.at(-1);
-
-    document.querySelector('#latest-value').textContent = formatRate(value, locale);
-    document.querySelector('#latest-pair').textContent = root.dataset.pairTemplate.replace('{code}', code).replace('{base}', base);
-    document.querySelector('#latest-date').textContent = root.dataset.asOfTemplate.replace('{date}', formatDate(date, locale));
+  function sourceNames(sourceIds) {
+    return sourceIds.map((sourceId) => sourceMap[sourceId]?.name ?? sourceId).join(', ') || '–';
   }
 
-  function showMessage(text) {
+  function basisText(leg) {
+    if (leg.kind === 'unit') {
+      return root.dataset.unitBasis;
+    }
+
+    if (leg.kind === 'monthly-value') {
+      return fillTemplate(root.dataset.monthlyBasisTemplate, { date: formatDate(leg.startDate, locale) });
+    }
+
+    if (leg.kind === 'daily-mean') {
+      return fillTemplate(root.dataset.dailyMeanBasisTemplate, {
+        start: formatDate(leg.startDate, locale),
+        end: formatDate(leg.endDate, locale),
+      });
+    }
+
+    return fillTemplate(root.dataset.dailyBasisTemplate, { date: formatDate(leg.startDate, locale) });
+  }
+
+  function showObservationSummary(quote, base, sharedDate) {
+    const quoteDate = quote.isUnit ? sharedDate : quote.dates.at(-1);
+    const baseDate = base.isUnit ? sharedDate : base.dates.at(-1);
+
+    return fillTemplate(root.dataset.observationsTemplate, {
+      quote: code,
+      quoteDate: formatDate(quoteDate, locale),
+      base: baseSelect.value,
+      baseDate: formatDate(baseDate, locale),
+      sharedDate: sharedDate ? formatDate(sharedDate, locale) : '–',
+    });
+  }
+
+  function showLatest(base, quoteSeries, baseSeries) {
+    const latest = points.at(-1);
+    const ids = [...latest.quote.sourceIds, ...latest.base.sourceIds];
+    document.querySelector('#latest-status').hidden = ids.every((id) => sourceMap[id]?.official);
+
+    document.querySelector('#latest-value').textContent = formatRate(latest.value, locale);
+    document.querySelector('#latest-pair').textContent = root.dataset.pairTemplate.replace('{code}', code).replace('{base}', base);
+    document.querySelector('#latest-date').textContent = root.dataset.asOfTemplate.replace('{date}', formatDate(latest.date, locale));
+
+    const computed = fillTemplate(root.dataset.computedTemplate, {
+      quoteValue: formatRate(latest.quoteValue, locale),
+      quote: code,
+      baseValue: formatRate(latest.baseValue, locale),
+      base,
+      rate: formatRate(latest.value, locale),
+    });
+    const quoteBasis = fillTemplate(root.dataset.quoteBasisTemplate, {
+      code,
+      basis: basisText(latest.quote),
+      sources: sourceNames(latest.quote.sourceIds),
+    });
+    const baseBasis = fillTemplate(root.dataset.baseBasisTemplate, {
+      code: base,
+      basis: basisText(latest.base),
+      sources: sourceNames(latest.base.sourceIds),
+    });
+
+    provenance.replaceChildren();
+
+    for (const text of [computed, quoteBasis, baseBasis, showObservationSummary(quoteSeries, baseSeries, latest.date)]) {
+      const line = document.createElement('p');
+      line.textContent = text;
+      provenance.append(line);
+    }
+  }
+
+  function showMessage(text, canRetry = false) {
     chart?.destroy();
     chart = null;
+    points = [];
+    document.querySelector('#latest-value').textContent = '–';
+    document.querySelector('#latest-pair').textContent = '';
+    document.querySelector('#latest-date').textContent = '';
+    document.querySelector('#latest-status').hidden = true;
     chartElement.hidden = true;
     message.hidden = false;
     message.textContent = text;
+    retryButton.hidden = !canRetry;
+    provenance.textContent = '';
   }
 
   async function update() {
@@ -237,8 +353,11 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
 
     showMessage(root.dataset.loading);
 
+    let quote;
+    let baseSeries;
+
     try {
-      const [quote, baseSeries] = await Promise.all([loadSeries(code), loadSeries(base)]);
+      [quote, baseSeries] = await Promise.all([loadSeries(code), loadSeries(base)]);
 
       if (base !== baseSelect.value) {
         return;
@@ -246,25 +365,32 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
 
       points = crossRates(quote, baseSeries);
     } catch {
-      showMessage(root.dataset.error);
+      if (base !== baseSelect.value) {
+        return;
+      }
+
+      showMessage(root.dataset.error, true);
 
       return;
     }
 
     if (points.length === 0) {
       showMessage(root.dataset.emptyTemplate.replace('{code}', code).replace('{base}', base));
+      const line = document.createElement('p');
+      line.textContent = showObservationSummary(quote, baseSeries, null);
+      provenance.append(line);
 
       return;
     }
 
-    if (range !== 'Max' && points[0][0] > cutoffDate(range)) {
+    if (range !== 'Max' && points[0].date > cutoffDate(range)) {
       range = 'Max';
     }
 
     chartElement.hidden = false;
     message.hidden = true;
     updateRangeButtons();
-    showLatest(base);
+    showLatest(base, quote, baseSeries);
     drawChart();
 
     const params = new URLSearchParams(location.search);
@@ -279,6 +405,7 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
   }
 
   baseSelect.addEventListener('change', update);
+  retryButton.addEventListener('click', update);
 
   document.querySelector('#ranges').addEventListener('click', (event) => {
     const button = event.target.closest('button');

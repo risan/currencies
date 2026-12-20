@@ -435,7 +435,6 @@ date,value,source
 1993-10-01,0.29875,bis-monthly
 1993-11-01,0.298612,bis-monthly
 1993-12-01,0.29823,bis-monthly
-1994-01-01,0.298209,bis-monthly
 1994-01-03,0.29852,bis-daily
 1994-01-04,0.29869,bis-daily
 1994-01-05,0.29869,bis-daily
@@ -7220,3 +7219,5 @@ date,value,source
 2026-12-10,0.3094,bis-daily
 2026-12-14,0.30975,bis-daily
 2026-12-15,0.30995,bis-daily
+2026-12-16,0.30995,imf-daily
+2026-12-17,0.3102,imf-daily

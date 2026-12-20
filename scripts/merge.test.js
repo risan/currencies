@@ -22,101 +22,62 @@ test('monthly averages cover only the years before the first daily value', () =>
   assert.deepEqual(rows.map((row) => row.date), ['1990-01-01', '2000-01-03', '2026-12-18']);
 });
 
-test('the market feed is ignored while an official daily source is current', () => {
+test('published observations beat blends and share no partial month with monthly averages', () => {
   const rows = mergeSeries({
-    ecb: [{ date: '2026-12-18', value: 1 }],
-    market: [{ date: '2026-12-19', value: 2 }],
-  }, TODAY);
+    bisMonthly: [{ date: '2026-12-01', value: 4 }],
+    frankfurter: [{ date: '2026-12-16', value: 2 }, { date: '2026-12-18', value: 2 }],
+    imfDaily: [{ date: '2026-12-18', value: 1 }, { date: '2026-12-21', value: 8 }],
+  }, TODAY, 'BDT');
 
-  assert.equal(rows.at(-1).source, 'ecb');
+  assert.deepEqual(rows.map((row) => row.source), ['frankfurter', 'imf-daily']);
+  assert.equal(describe('BDT', rows).official, true);
+  assert.equal(describe('XAU', rows.slice(0, 1)).official, false);
 });
 
-test('the market feed fills only dates after a stale official daily series', () => {
-  const rows = mergeSeries({
-    bisMonthly: [{ date: '2020-01-01', value: 1 }],
-    bisDaily: [{ date: '2024-06-01', value: 2 }],
-    market: [{ date: '2024-05-01', value: 3 }, { date: '2026-12-19', value: 4 }],
-  }, TODAY);
+test('retirement cutoffs apply to institutional and calculated rates', () => {
+  const sample = [{ date: '2025-12-31', value: 1.66 }, { date: '2026-01-01', value: 1.67 }];
+  const rows = mergeSeries({ ecb: sample, frankfurter: sample }, TODAY, 'BGN');
 
-  assert.deepEqual(rows.map((row) => row.source), ['bis-monthly', 'bis-daily', 'market']);
-  assert.equal(describe('NGN', rows).official, false);
+  assert.deepEqual(rows, [{ ...sample[0], source: 'ecb' }]);
+  assert.equal(describe('BGN', rows).retiredFrom, '2026-01-01');
+
+  for (const code of ['ANG', 'HRK', 'ZWL', 'SLL', 'STD', 'MRO', 'CUC']) {
+    assert.equal(kindOf(code), 'retired');
+    assert.deepEqual(mergeSeries({ bisDaily: sample, frankfurter: sample }, TODAY, code), []);
+  }
 });
 
-test('kinds separate retired currencies, metals, crypto, and the SDR', () => {
-  assert.equal(kindOf('DEM'), 'retired');
-  assert.equal(kindOf('XAU'), 'metal');
-  assert.equal(kindOf('BTC'), 'crypto');
+test('crypto never falls back to fiat or blends during an outage', () => {
+  const rows = mergeSeries({
+    coinmetrics: [{ date: '2010-07-18', value: 11 }],
+    frankfurter: [{ date: '2026-12-20', value: 38 }],
+  }, TODAY, 'BTC');
+
+  assert.deepEqual(rows.map((row) => row.source), ['coinmetrics']);
+  assert.equal(describe('BTC', rows).official, false);
   assert.equal(kindOf('XDR'), 'sdr');
-  assert.equal(kindOf('IDR'), 'fiat');
+  assert.equal(kindOf('ETH'), 'crypto');
+  assert.equal(kindOf('XAG'), 'metal');
 });
 
-test('Coin Metrics gives crypto an official daily history, so the market feed stays out', () => {
+test('monthly metal precedence and early daily reference quotes', () => {
   const rows = mergeSeries({
-    coinmetrics: [{ date: '2010-07-18', value: 11 }, { date: '2026-12-19', value: 0.00001 }],
-    market: [{ date: '2026-12-20', value: 0.00001 }],
-  }, TODAY);
+    worldbankMonthly: [{ date: '1960-01-01', value: 0.03 }, { date: '1992-01-01', value: 0.004 }],
+    imfMonthly: [{ date: '1992-01-01', value: 0.003 }],
+    frankfurter: [{ date: '1993-01-02', value: 0.0028 }],
+  }, TODAY, 'XAU');
 
-  assert.deepEqual(rows.map((row) => row.source), ['coinmetrics', 'coinmetrics']);
+  assert.deepEqual(rows.map((row) => row.source), ['worldbank-monthly', 'imf-monthly', 'frankfurter']);
+  assert.equal(rows[1].value, 0.003);
 });
 
-test('IMF monthly metal prices cover the years before the market feed starts', () => {
-  const rows = mergeSeries({
-    imfMonthly: [{ date: '1992-01-01', value: 0.0028 }, { date: '2026-11-01', value: 0.00026 }],
-    market: [{ date: '2024-03-02', value: 0.00048 }],
-  }, TODAY);
+test('SLL monthly backcast is converted once into old leones before the daily handover', () => {
+  const inputs = {
+    bisMonthly: [{ date: '1998-12-01', value: 1.55 }],
+    frankfurter: [{ date: '1999-01-04', value: 1571 }],
+  };
+  const rows = mergeSeries(inputs, TODAY, 'SLL');
 
-  assert.deepEqual(rows.map((row) => row.source), ['imf-monthly', 'market']);
-});
-
-test('metals merge World Bank, IMF, Yahoo futures, and market feed without duplicate dates', () => {
-  const rows = mergeSeries({
-    worldbankMonthly: [
-      { date: '1960-01-01', value: 0.02857 },
-      { date: '1992-01-01', value: 0.00282 },
-    ],
-    imfMonthly: [
-      { date: '1992-01-01', value: 0.002819 },
-      { date: '2000-08-01', value: 0.00364 },
-      { date: '2000-09-01', value: 0.00365 },
-    ],
-    yahoo: [
-      { date: '2000-08-30', value: 0.003651 },
-      { date: '2024-03-01', value: 0.000478 },
-      { date: '2024-03-04', value: 0.00047 },
-    ],
-    market: [
-      { date: '2024-03-02', value: 0.00048 },
-      { date: '2024-03-04', value: 0.000481 },
-    ],
-  }, TODAY);
-
-  assert.deepEqual(
-    rows.map((row) => [row.date, row.source]),
-    [
-      ['1960-01-01', 'worldbank-monthly'],
-      ['1992-01-01', 'imf-monthly'],
-      ['2000-08-01', 'imf-monthly'],
-      ['2000-08-30', 'yahoo'],
-      ['2024-03-01', 'yahoo'],
-      ['2024-03-02', 'market'],
-      ['2024-03-04', 'market'],
-    ],
-  );
-  assert.equal(rows[1].value, 0.002819);
-  assert.equal(rows.at(-1).value, 0.000481);
-});
-
-test('Yahoo futures are marked unofficial and ignored while an official daily source is current', () => {
-  const yahooOnly = mergeSeries({
-    yahoo: [{ date: '2026-12-18', value: 0.00027 }],
-  }, TODAY);
-
-  assert.equal(describe('XAU', yahooOnly).official, false);
-
-  const withOfficial = mergeSeries({
-    ecb: [{ date: '2026-12-18', value: 1 }],
-    yahoo: [{ date: '2026-12-19', value: 2 }],
-  }, TODAY);
-
-  assert.deepEqual(withOfficial.map((row) => row.source), ['ecb']);
+  assert.deepEqual(rows.map((row) => row.value), [1550, 1571]);
+  assert.equal(inputs.bisMonthly[0].value, 1.55);
 });

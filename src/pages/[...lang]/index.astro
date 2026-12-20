@@ -45,6 +45,7 @@ const range = (currency) => (currency.start ? `${currency.start.slice(0, 4)} –
       </div>
     </div>
 
+    <p class="muted" id="base-date" aria-live="polite"></p>
     <p class="muted" id="count" aria-live="polite"></p>
 
     <div class="table-wrap">
@@ -66,6 +67,8 @@ const range = (currency) => (currency.start ? `${currency.start.slice(0, 4)} –
               data-name={currency.name}
               data-kind={currency.kind}
               data-value={currency.latest.value}
+              data-official={String(currency.official)}
+              data-as-of={t('as_of', { date: formatDate(currency.latest.date, locale) })}
               data-start={currency.start ?? ''}
             >
               <td><a class="mono" href={localizeHref(`/currency/${currencySlug(currency.code)}/`, locale)}>{currency.code}</a></td>
@@ -73,7 +76,10 @@ const range = (currency) => (currency.start ? `${currency.start.slice(0, 4)} –
               <td><span class={`badge badge-kind-${currency.kind}`}>{t(`kind_${currency.kind}`)}</span></td>
               <td class="num">
                 <span class="rate">{formatRate(currency.latest.value, locale)}</span>
-                {!currency.official && <span class="badge badge-unofficial" title={t('unofficial_hint')}>{t('unofficial')}</span>}
+                <span class="badge badge-unofficial" hidden={currency.official} title={t('unofficial_hint')}>{t('unofficial')}</span>
+                {currency.kind !== 'retired' && currency.code !== 'USD' && (
+                  <span class="rate-meta">{t('as_of', { date: formatDate(currency.latest.date, locale) })}</span>
+                )}
                 {currency.kind === 'retired' && currency.latest.date && (
                   <span class="rate-meta" title={t('retired_rate_hint', { date: formatDate(currency.latest.date, locale) })}>
                     {t('last_value_on', { date: formatDate(currency.latest.date, locale) })}
@@ -109,7 +115,6 @@ const range = (currency) => (currency.start ? `${currency.start.slice(0, 4)} –
   const searchInput = document.querySelector('#search');
   const baseSelect = document.querySelector('#base');
   const valueOf = (row) => Number(row.dataset.value);
-  const baseValue = () => valueOf(rows.find((row) => row.dataset.code === state.base)) || 1;
 
   const compare = {
     code: (a, b) => a.dataset.code.localeCompare(b.dataset.code),
@@ -141,7 +146,12 @@ const range = (currency) => (currency.start ? `${currency.start.slice(0, 4)} –
 
   function render() {
     const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
-    const divisor = baseValue();
+    const base = rows.find((row) => row.dataset.code === state.base);
+    const divisor = valueOf(base);
+    const baseDate = document.querySelector('#base-date');
+
+    baseDate.hidden = state.base === 'USD';
+    baseDate.textContent = `${state.base} · ${base.dataset.asOf}`;
     let shown = 0;
 
     const sorted = [...rows].sort((a, b) => state.direction * compare[state.sort](a, b));
@@ -151,6 +161,7 @@ const range = (currency) => (currency.start ? `${currency.start.slice(0, 4)} –
 
       row.hidden = !matches;
       row.querySelector('.rate').textContent = formatRate(valueOf(row) / divisor, locale);
+      row.querySelector('.badge-unofficial').hidden = row.dataset.official === 'true' && base.dataset.official === 'true';
       row.parentElement.append(row);
 
       if (matches) {

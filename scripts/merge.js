@@ -1,19 +1,18 @@
-// Builds data/rates/<CODE>.csv (one series per currency, units per 1 USD) and data/currencies.json from the raw
-// series under data/sources/. Official daily priority on a date: BIS daily, then ECB, then Coin Metrics (crypto).
-// When no official source has published a daily value in the last 30 days, unofficial daily feeds fill dates after
-// the last official daily value (market wins over Yahoo Finance futures on shared dates). Monthly averages cover the
-// years before the first daily value: BIS monthly, then IMF monthly, then World Bank Pink Sheet monthly.
-import { rm } from 'node:fs/promises';
+// Keep observations in units per USD. Later daily feeds win on shared dates.
 import { join } from 'node:path';
-import { EURO_LEGACY } from '../scrapers/bis.js';
-import { DATA_DIR, listSeries, readSeries, sourceDir, writeFileAtomic } from '../scrapers/lib.js';
+import { RETIRED, validDate } from '../scrapers/validity.js';
+import { acceptReference } from '../scrapers/frankfurter.js';
+import { DATA_DIR, listSeries, readSeries, roundRate, sourceDir, writeFileAtomic } from '../scrapers/lib.js';
 
-const STALE_DAYS = 30;
-const UNOFFICIAL_SOURCES = new Set(['market', 'yahoo']);
-const RETIRED = new Set([
-  ...EURO_LEGACY.map((legacy) => legacy.code),
-  'BYR', 'MRO', 'SLL', 'STD', 'VEF', 'ZWL', 'ZMK', 'GHC', 'MZM', 'ROL', 'TRL', 'SRG', 'VEB', 'AZM', 'TMM', 'CSD', 'YUM',
-]);
+const UNOFFICIAL_SOURCES = new Set(['frankfurter', 'coinmetrics']);
+const BREAKS = {
+  SYP: { date: '2026-01-01', reason: 'redenomination', oldUnitsPerNewUnit: 100 },
+  IRR: { date: '2026-01-09', reason: 'reference-change' },
+  YER: { date: '2024-03-02', reason: 'reference-change' },
+  IQD: { date: '1971-08-01', reason: 'unresolved-scale-change' },
+  LRD: { date: '1974-07-01', reason: 'unresolved-scale-change' },
+  ZMW: { date: '1972-01-01', reason: 'unresolved-scale-change' },
+};
 const KINDS = { XAU: 'metal', XAG: 'metal', BTC: 'crypto', ETH: 'crypto', XDR: 'sdr' };
 const NAMES = { XAU: 'Gold (troy ounce)', XAG: 'Silver (troy ounce)', BTC: 'Bitcoin', ETH: 'Ethereum', XDR: 'IMF Special Drawing Right' };
 const englishNames = new Intl.DisplayNames('en', { type: 'currency' });
@@ -30,79 +29,52 @@ export function nameOf(code) {
   return NAMES[code] ?? englishNames.of(code) ?? code;
 }
 
-function daysBefore(date, days) {
-  const day = new Date(`${date}T00:00:00Z`);
-  day.setUTCDate(day.getUTCDate() - days);
-  return day.toISOString().slice(0, 10);
-}
-
-export function mergeSeries(
-  {
-    bisDaily = [],
-    ecb = [],
-    coinmetrics = [],
-    bisMonthly = [],
-    imfMonthly = [],
-    worldbankMonthly = [],
-    yahoo = [],
-    market = [],
-  },
-  today,
-) {
+export function mergeSeries(inputs, today, code) {
+  const monthly = new Map();
   const daily = new Map();
+  const crypto = kindOf(code) === 'crypto';
 
-  for (const row of coinmetrics) {
-    daily.set(row.date, { ...row, source: 'coinmetrics' });
-  }
-
-  for (const row of ecb) {
-    daily.set(row.date, { ...row, source: 'ecb' });
-  }
-
-  for (const row of bisDaily) {
-    daily.set(row.date, { ...row, source: 'bis-daily' });
-  }
-
-  const officialDates = [...daily.keys()].sort();
-  const lastOfficial = officialDates.at(-1);
-  const officialIsCurrent = lastOfficial && lastOfficial >= daysBefore(today, STALE_DAYS);
-
-  if (!officialIsCurrent) {
-    for (const row of yahoo) {
-      if (!lastOfficial || row.date > lastOfficial) {
-        daily.set(row.date, { ...row, source: 'yahoo' });
-      }
+  for (const [key, source] of Object.entries(FOLDERS)) {
+    if (crypto !== (key === 'coinmetrics')) {
+      continue;
     }
 
-    for (const row of market) {
-      if (!lastOfficial || row.date > lastOfficial) {
-        daily.set(row.date, { ...row, source: 'market' });
+    for (const row of inputs[key] ?? []) {
+      if (row.date > today || !validDate(code, row.date)) {
+        continue;
       }
+
+      if (key === 'frankfurter' && !acceptReference(code, row.date, row.value)) {
+        continue;
+      }
+
+      // The BIS backcast uses new leones under SLL. Restore old leones
+      // using the 2022 conversion before joining the old-unit daily series.
+      const value = code === 'SLL' && key === 'bisMonthly' ? roundRate(row.value * 1000) : row.value;
+      const target = source.endsWith('-monthly') ? monthly : daily;
+      target.set(row.date, { date: row.date, value, source });
     }
   }
 
   const rows = [...daily.values()].sort((a, b) => a.date.localeCompare(b.date));
-  const firstDaily = rows[0]?.date;
-  const monthlyByDate = new Map();
-
-  for (const row of worldbankMonthly) {
-    monthlyByDate.set(row.date, { ...row, source: 'worldbank-monthly' });
-  }
-
-  for (const row of imfMonthly) {
-    monthlyByDate.set(row.date, { ...row, source: 'imf-monthly' });
-  }
-
-  for (const row of bisMonthly) {
-    monthlyByDate.set(row.date, { ...row, source: 'bis-monthly' });
-  }
-
-  const monthly = [...monthlyByDate.values()]
-    .filter((row) => !firstDaily || row.date < firstDaily)
+  const firstMonth = rows[0]?.date.slice(0, 7);
+  const older = [...monthly.values()]
+    .filter((row) => !firstMonth || row.date.slice(0, 7) < firstMonth)
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  return [...monthly, ...rows];
+  return [...older, ...rows];
 }
+
+const FOLDERS = {
+  worldbankMonthly: 'worldbank-monthly',
+  imfMonthly: 'imf-monthly',
+  bisMonthly: 'bis-monthly',
+  frankfurter: 'frankfurter',
+  coinmetrics: 'coinmetrics',
+  imfDaily: 'imf-daily',
+  ecb: 'ecb',
+  bisDaily: 'bis-daily',
+};
 
 export function describe(code, rows) {
   const latest = rows.at(-1);
@@ -111,6 +83,9 @@ export function describe(code, rows) {
     code,
     name: nameOf(code),
     kind: kindOf(code),
+    ...(RETIRED.has(code) ? { retiredFrom: RETIRED.get(code) } : {}),
+    ...(BREAKS[code] ? { breaks: [BREAKS[code]] } : {}),
+    observations: rows.length,
     start: rows[0].date,
     end: latest.date,
     latest: { date: latest.date, value: latest.value, source: latest.source },
@@ -122,49 +97,25 @@ export function describe(code, rows) {
 
 async function main() {
   const today = new Date().toISOString().slice(0, 10);
-  const folders = {
-    bisDaily: 'bis-daily',
-    ecb: 'ecb',
-    coinmetrics: 'coinmetrics',
-    bisMonthly: 'bis-monthly',
-    imfMonthly: 'imf-monthly',
-    worldbankMonthly: 'worldbank-monthly',
-    yahoo: 'yahoo',
-    market: 'market',
-  };
   const codes = new Set();
 
-  for (const folder of Object.values(folders)) {
+  for (const folder of Object.values(FOLDERS)) {
     for (const code of await listSeries(sourceDir(folder))) {
       codes.add(code);
     }
   }
 
   const ratesDir = join(DATA_DIR, 'rates');
-  await rm(ratesDir, { recursive: true, force: true });
   const currencies = [];
 
   for (const code of [...codes].sort()) {
     const inputs = {};
 
-    for (const [key, folder] of Object.entries(folders)) {
+    for (const [key, folder] of Object.entries(FOLDERS)) {
       inputs[key] = await readSeries(join(sourceDir(folder), `${code}.csv`));
     }
 
-    // The market feed lists every ISO code; a code with no official history at all is kept only for metals,
-    // crypto, and the SDR, so the list holds currencies a reputable source has published.
-    const hasOfficial = inputs.bisDaily.length
-      + inputs.ecb.length
-      + inputs.coinmetrics.length
-      + inputs.bisMonthly.length
-      + inputs.imfMonthly.length
-      + inputs.worldbankMonthly.length > 0;
-
-    if (!hasOfficial && kindOf(code) === 'fiat' && !Intl.supportedValuesOf('currency').includes(code)) {
-      continue;
-    }
-
-    const rows = mergeSeries(inputs, today);
+    const rows = mergeSeries(inputs, today, code);
 
     if (rows.length === 0) {
       continue;

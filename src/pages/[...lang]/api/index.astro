@@ -19,10 +19,13 @@ const EXAMPLE = `const [jpy, eur] = await Promise.all(
   ['JPY', 'EUR'].map((code) => fetch(\`https://fx.risanb.com/api/rates/\${code}.json\`).then((response) => response.json())),
 );
 
-const latest = (record) => record.rows.at(-1)[1];
+const euros = new Map(eur.rows.map(([date, value]) => [date, value]));
+const shared = jpy.rows.findLast(([date]) => euros.has(date));
 
-// JPY per 1 EUR: both values are units per 1 USD, so divide them.
-console.log(latest(jpy) / latest(eur));`;
+if (shared) {
+  const [date, yen] = shared;
+  console.log(date, yen / euros.get(date));
+}`;
 ---
 
 <Base title={t('api_title')} description={t('api_lede')} section="api">

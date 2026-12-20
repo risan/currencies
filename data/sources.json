@@ -4,14 +4,16 @@
     "name": "BIS (Bank for International Settlements), daily",
     "url": "https://data.bis.org/topics/XRU",
     "official": true,
-    "frequency": "daily"
+    "frequency": "daily",
+    "terms": "https://www.bis.org/about/legal/permitted-use-statistics"
   },
   {
     "id": "bis-monthly",
     "name": "BIS (Bank for International Settlements), monthly average",
     "url": "https://data.bis.org/topics/XRU",
     "official": true,
-    "frequency": "monthly"
+    "frequency": "monthly",
+    "terms": "https://www.bis.org/about/legal/permitted-use-statistics"
   },
   {
     "id": "ecb",
@@ -24,15 +26,17 @@
     "id": "coinmetrics",
     "name": "Coin Metrics community reference prices (BTC, ETH), CC BY-NC 4.0",
     "url": "https://coinmetrics.io/community-network-data/",
-    "official": true,
-    "frequency": "daily"
+    "official": false,
+    "frequency": "daily",
+    "terms": "https://creativecommons.org/licenses/by-nc/4.0/"
   },
   {
     "id": "imf-monthly",
     "name": "IMF Primary Commodity Prices, monthly average (gold, silver)",
     "url": "https://data.imf.org/en/datasets/IMF.RES:PCPS",
     "official": true,
-    "frequency": "monthly"
+    "frequency": "monthly",
+    "terms": "https://www.imf.org/en/about/copyright-and-terms"
   },
   {
     "id": "worldbank-monthly",
@@ -42,17 +46,19 @@
     "frequency": "monthly"
   },
   {
-    "id": "yahoo",
-    "name": "Yahoo Finance futures (GC=F, SI=F), unofficial",
-    "url": "https://finance.yahoo.com/",
+    "id": "frankfurter",
+    "name": "Frankfurter v2 calculated reference rates (institutional blends and pegs)",
+    "url": "https://frankfurter.dev/",
     "official": false,
-    "frequency": "daily"
+    "frequency": "daily",
+    "terms": "https://frankfurter.dev/#faq"
   },
   {
-    "id": "market",
-    "name": "Free market aggregator (fawazahmed0 exchange-api), unofficial",
-    "url": "https://github.com/fawazahmed0/exchange-api",
-    "official": false,
-    "frequency": "daily"
+    "id": "imf-daily",
+    "name": "IMF daily representative rates and SDR valuation",
+    "url": "https://www.imf.org/external/np/fin/data/param_rms_mth.aspx",
+    "official": true,
+    "frequency": "daily",
+    "terms": "https://www.imf.org/en/about/copyright-and-terms"
   }
 ]

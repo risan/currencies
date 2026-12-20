@@ -6,7 +6,7 @@
 - [x] Extend daily and monthly gold and silver history in `df65b52`.
 - [x] Add retired-currency dates and the theme switch in `703a0ad`.
 
-The [source audit](source-audit.md) and [186-series coverage table](source-coverage.csv) document newly identified issues. No rate corrections or source replacements have been applied.
+The [source audit](source-audit.md) and [186-series coverage table](source-coverage.csv) describe the pre-migration snapshot. The implementation is on `feat/rate-quality`. The production details below refer to the prior release.
 
 ## State
 - Live: https://fx.risanb.com (Worker `currencies`, personal Cloudflare account, `cf` profile `risan`).
@@ -29,8 +29,18 @@ The [source audit](source-audit.md) and [186-series coverage table](source-cover
 - Home page retired currencies: per-row `last <date>` / `terakhir <date>` muted note below the rate with tooltip explaining it is compared against the base currency's latest value.
 - Light/dark/system theme toggle matching `reksadana-id`: no-flash head script, cycling button in header, `localStorage` persistence, and `themechange` event redrawing uPlot charts.
 
-## New work from the audit
+## Implemented on the rate-quality branch · pending publication
 
-1. Resolve SYP units, quarantine MNT and VES errors, and stop post-retirement updates. Check the KPW rate definition before changing it.
-2. Review redistribution rights, starting with Yahoo. Separate futures, spot and reference prices in the data and UI.
-3. Evaluate the verified 1991 daily metals backfill and named central-bank sources in the audit. The earlier LBMA archive remains deferred pending licensing.
+- [x] Replace Yahoo futures and the market aggregator with Frankfurter v2 calculated references. The daily gold and silver series begin on 1991-02-19. Retain World Bank monthly data back to 1960. The IMF monthly files remain available for comparison.
+- [x] Import the IMF daily representative and SDR tables from November 2026. These add 35 currencies and XDR as inputs. Direct BIS and ECB daily rates still win. Frankfurter calculations are labelled unofficial. The December 20 refresh compared 92 codes with matching-date institutional contributors without storing their original figures.
+- [x] Replace MNT and VES spikes, separate Syrian pound regimes, enforce retirement dates, exclude invalid crypto fallback, and recover 319 dated SSP observations during the old 455-day gap. KPW uses a calculated institutional reference. It does not represent an executable retail quote.
+- [x] Refresh ten older gaps and add dated references for lagging ARS, BAM, MKD and RSD. The new catalogue contains 186 series plus synthetic USD and 1,106,546 observations. All active latest dates fall between 14 and 20 December 2026.
+- [x] Gate automation on all tests, feeds, merge and validation. Verify the snapshot in production builds. Show both legs, mixed-frequency calculations, rate sources, break warnings and retry controls in both languages.
+
+### Publication and outstanding limitations
+
+The changes affect financial data and the publication workflow. Obtain approval before merging or deploying. The main checkout contains earlier planning files. Preserve unrelated local changes when integrating.
+
+- The active dataset no longer redistributes Yahoo files. Existing public Git history is unchanged. Confirm acceptable terms for any public bulk mirror of Frankfurter exports. The source links and terms are in `data/sources.json`. Coin Metrics remains noncommercial.
+- The daily metals are calculated references. A 2000-06-15 spot check found only CBR for silver, so daily references may diverge from London benchmarks. An earlier daily LBMA or Perth Mint redistribution licence has not been obtained.
+- IQD, LRD and ZMW historical BIS scale changes remain unresolved. The catalogue and charts flag these breaks. IRR and YER may use different markets on either side of their marked breaks. Keep the original observations until independently verified.

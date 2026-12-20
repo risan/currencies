@@ -1,6 +1,6 @@
 # Currency source and data audit · 20 December 2026
 
-Snapshot `703a0ad`. All 1,055,021 rows across 186 stored series passed structural checks for valid ordered unique dates, positive finite values and agreement with the catalogue. USD is the synthetic unit base. These checks cannot detect a plausible number in the wrong units.
+Historical snapshot `703a0ad`. See the [handoff](handoff.md) for the subsequent fixes and remaining limitations. All 1,055,021 rows across 186 stored series passed structural checks for valid ordered unique dates, positive finite values and agreement with the catalogue. USD is the synthetic unit base. These checks cannot detect a plausible number in the wrong units.
 
 ## Correctness comes first
 

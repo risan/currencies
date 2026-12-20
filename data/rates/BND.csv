@@ -499,7 +499,6 @@ date,value,source
 1998-06-01,1.6953,bis-monthly
 1998-07-01,1.70772,bis-monthly
 1998-08-01,1.7538,bis-monthly
-1998-09-01,1.710933,bis-monthly
 1998-09-04,1.736,bis-daily
 1998-09-07,1.73,bis-daily
 1998-09-08,1.723,bis-daily
@@ -7228,3 +7227,6 @@ date,value,source
 2026-12-11,1.2986,bis-daily
 2026-12-14,1.2971,bis-daily
 2026-12-15,1.3004,bis-daily
+2026-12-16,1.3014,imf-daily
+2026-12-17,1.3039,imf-daily
+2026-12-18,1.3008,imf-daily

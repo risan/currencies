@@ -18,13 +18,28 @@ const sources = loadSources();
 
   <div class="table-wrap">
     <table>
-      <thead><tr><th>{t('col_source_name')}</th><th>{t('col_status')}</th><th>{t('col_frequency')}</th></tr></thead>
+      <thead><tr><th>{t('col_source_name')}</th><th>{t('col_status')}</th><th>{t('col_frequency')}</th><th>{t('source_terms_label')}</th></tr></thead>
       <tbody>
         {sources.map((source) => (
           <tr id={source.id}>
             <td><a href={source.url} rel="noopener">{source.name}</a> <code>{source.id}</code></td>
             <td>{source.official ? t('official') : <span class="badge badge-unofficial">{t('unofficial')}</span>}</td>
             <td>{t(`freq_${source.frequency}`)}</td>
+            <td>
+              {source.id.startsWith('bis-') ? (
+                <>{t('source_terms_bis')} {source.terms && <a href={source.terms} rel="noopener">{t('source_terms_link')}</a>}</>
+              ) : source.id.startsWith('imf-') ? (
+                <>{t('source_terms_imf')} {source.terms && <a href={source.terms} rel="noopener">{t('source_terms_link')}</a>}</>
+              ) : source.id === 'coinmetrics' ? (
+                <>{t('source_terms_coinmetrics')} {source.terms && <a href={source.terms} rel="noopener">{t('source_terms_link')}</a>}</>
+              ) : source.id === 'frankfurter' ? (
+                <>{t('source_terms_frankfurter')} {source.terms && <a href={source.terms} rel="noopener">{t('source_terms_link')}</a>}</>
+              ) : source.id === 'worldbank-monthly' ? (
+                t('source_terms_worldbank')
+              ) : (
+                t('source_terms_none')
+              )}
+            </td>
           </tr>
         ))}
       </tbody>

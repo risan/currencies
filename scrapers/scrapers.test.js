@@ -3,9 +3,8 @@ import { test } from 'node:test';
 import { deflateRawSync } from 'node:zlib';
 import { groupSeries, legacySeries, pickSeriesPerCurrency, toIsoDate } from './bis.js';
 import { toUsdSeries } from './ecb.js';
-import { datesBetween, ratesFromDay } from './market.js';
+import { ingest, checkContributors } from './frankfurter.js';
 import { extractPinkSheetUrl, parseMonthlySheet, unzipEntries } from './worldbank.js';
-import { parseYahooChartRows } from './yahoo.js';
 
 test('BIS months become the first day of the month', () => {
   assert.equal(toIsoDate('1791-01'), '1791-01-01');
@@ -38,42 +37,31 @@ test('ECB rates per euro become rates per US dollar', () => {
   assert.deepEqual(series.get('EUR'), [{ date: '2026-12-18', value: 0.8 }]);
 });
 
-test('market days keep only wanted codes', () => {
-  const rates = ratesFromDay({ usd: { idr: 16000, '1inch': 2, usd: 1 } }, new Set(['IDR', 'USD']));
-  assert.deepEqual([...rates], [['IDR', 16000]]);
-  assert.deepEqual(datesBetween('2024-02-28', '2024-03-01'), ['2024-02-28', '2024-02-29', '2024-03-01']);
+test('Frankfurter filters boundary closes, unrelated instruments and mixed Syrian units', () => {
+  const data = new Map();
+  const codes = new Set(['SYP', 'XAU', 'ANG']);
+  const csv = [
+    'date,base,quote,rate',
+    '2025-12-31,USD,XAU,0.00025',
+    '2026-01-06,USD,SYP,6198',
+    '2026-01-07,USD,SYP,114.64',
+    '2026-01-08,USD,SYP,11059',
+    '2026-01-08,USD,BTC,1',
+    '2026-01-08,USD,ANG,1.79',
+    '2026-01-09,USD,XAU,0.00024',
+  ].join('\n');
+
+  ingest(csv, data, '2026-01-01', '2026-01-08', codes);
+  assert.deepEqual(data, new Map([['SYP', new Map([['2026-01-07', 114.64]])]]));
+  assert.throws(() => ingest(csv.replace('114.64', 'NaN'), data, '2026-01-01', '2026-01-08', codes), /Malformed/);
+  assert.throws(() => ingest(csv.replace('114.64', '114.65'), data, '2026-01-01', '2026-01-08', codes), /Conflicting/);
 });
 
-test('Yahoo Finance chart rows invert USD prices, drop weekends, today, and invalid closes', () => {
-  const rows = parseYahooChartRows(
-    {
-      chart: {
-        result: [
-          {
-            timestamp: [
-              Date.parse('2026-12-18T05:00:00Z') / 1000, // Friday
-              Date.parse('2026-12-19T05:00:00Z') / 1000, // Saturday
-              Date.parse('2026-12-20T05:00:00Z') / 1000, // Sunday / todayUtc
-              Date.parse('2026-12-17T05:00:00Z') / 1000, // Thursday, invalid close
-              Date.parse('2026-12-16T05:00:00Z') / 1000, // Wednesday
-            ],
-            indicators: { quote: [{ close: [2000, 2010, 2020, null, 2500] }] },
-          },
-        ],
-      },
-    },
-    '2026-12-20',
-  );
-
-  assert.deepEqual(rows, [
-    { date: '2026-12-16', value: 0.0004 },
-    { date: '2026-12-18', value: 0.0005 },
-  ]);
-
-  assert.throws(
-    () => parseYahooChartRows({ chart: { error: { code: 'Not Found', description: 'No data' } } }, '2026-12-20'),
-    /No data/,
-  );
+test('reference checks compare same-day institutions and fail closed on insufficient coverage', () => {
+  const series = new Map([['MNT', new Map([['2025-10-27', 0.56]])]]);
+  const providers = [{ date: '2025-10-27', rate: 3590.29 }];
+  assert.throws(() => checkContributors([{ quote: 'MNT', providers }], series, '2025-10-28'), /diverges/);
+  assert.throws(() => checkContributors([], series, '2025-10-28'), /Too few/);
 });
 
 test('extractPinkSheetUrl finds and decodes the xlsx URL or throws when absent', () => {

@@ -1,6 +1,6 @@
 # Currencies
 
-Open dataset, static API, and web explorer for the exchange rates of every currency in the world, from the oldest data available to today. Built with Astro and updated daily via GitHub Actions.
+Historical currency reference rates, a static API and a web explorer. Coverage and reuse rights vary by source. Built with Astro and updated daily via GitHub Actions.
 
 **Live site:** [fx.risanb.com](https://fx.risanb.com) (English at `/`, Indonesian at `/id/`)
 
@@ -16,7 +16,7 @@ Open dataset, static API, and web explorer for the exchange rates of every curre
 
 ## Get the Data
 
-Everything is free to use with no API key or login:
+Access requires no API key or login. See [source terms](#sources--credits) before reusing data.
 
 1. **Read directly from this repo**: all raw files are CSV and JSON under `data/`. Start with `data/currencies.json` for the list of currencies.
 2. **Download ZIP archives**: grab `rates.zip` (or `rates-1.zip`, `rates-2.zip`, ... when one zip would be too large) at [fx.risanb.com/download/](https://fx.risanb.com/download/).
@@ -28,12 +28,12 @@ Everything is free to use with no API key or login:
 |---|---|
 | `data/currencies.json` | One entry per currency: `code`, `name`, `kind` (`fiat`, `retired`, `sdr`, `metal`, `crypto`), `start`, `end`, `latest` (`date`, `value`, `source`), `frequency`, `sources`, and `official` (whether the latest value is from an official source) |
 | `data/sources.json` | Every source: `id`, `name`, `url`, `official`, `frequency` |
-| `data/sources/<source>/<CODE>.csv` | Raw series from each source (`bis-daily`, `bis-monthly`, `ecb`, `coinmetrics`, `imf-monthly`, `worldbank-monthly`, `yahoo`, `market`), `date,value`, units per 1 USD |
+| `data/sources/<source>/<CODE>.csv` | Normalized input series from each source (`bis-daily`, `bis-monthly`, `ecb`, `coinmetrics`, `imf-monthly`, `worldbank-monthly`, `imf-daily`, `frankfurter`), `date,value`, units per 1 USD |
 | `data/rates/<CODE>.csv` | The history of one currency, oldest first, with the header `date,value,source` |
 
-Every value is **units of the currency per 1 USD**. USD is the base: it has no file and is always 1 (the site and `/api/currencies.json` list it anyway). Older dates are monthly averages dated the first of the month (`bis-monthly`, `imf-monthly`, `worldbank-monthly`); later dates are daily. The sources `market` and `yahoo` are unofficial and are labeled "unofficial" wherever their values are shown.
+Every value is **units of the currency per 1 USD**. USD is the base: it has no file and is always 1 (the site and `/api/currencies.json` list it anyway). Older dates are monthly averages dated the first of the month (`bis-monthly`, `imf-monthly`, `worldbank-monthly`); later dates are daily. Frankfurter calculations and private Coin Metrics prices are labelled unofficial. The catalogue includes observation counts, an exclusive `retiredFrom` date where applicable, and `breaks` for known changes in scale or reference convention.
 
-The explorer computes any pair as a cross rate, `value(quote) / value(base)`, on the dates both currencies have. When a series is monthly at a date, the pair is aligned on that month.
+The explorer computes any pair as a cross rate, `value(quote) / value(base)`, on the dates both currencies have. A monthly observation pairs with the other side’s monthly value or the arithmetic mean of its available daily observations that month. The result is a ratio of averages. The home table compares each leg’s latest available observation and shows their dates.
 
 ## API Reference
 
@@ -73,20 +73,22 @@ npm run scrape:ecb      # ECB euro reference rates
 npm run scrape:coinmetrics  # Coin Metrics BTC and ETH daily prices (from 2010 and 2015)
 npm run scrape:imf          # IMF monthly gold and silver prices (from 1992)
 npm run scrape:worldbank    # World Bank Pink Sheet monthly gold and silver prices (from 1960)
-npm run scrape:yahoo        # Yahoo Finance daily gold and silver futures (from 2000-08, unofficial)
-npm run scrape:market       # Free market aggregator (unofficial)
-npm run merge               # Merge all sources into data/currencies.json and data/rates/
+npm run scrape:imf-daily    # IMF representative exchange rates and SDR per USD
+npm run scrape:frankfurter  # Calculated reference rates and institutional checks
+npm run merge               # Rebuild per-code CSVs and the catalogue
+npm run validate            # Verify against the last Git commit before publication
 ```
 
-The workflow ([`.github/workflows/update.yml`](.github/workflows/update.yml)) runs at 04:20 and 16:20 UTC. Each source runs even when another fails; a failed source shows red in the run, and the merge still uses the files already in `data/sources/`.
+The [workflow](.github/workflows/update.yml) runs at 04:20 and 16:20 UTC. Every feed gets an attempt. A failed test, source, merge or validation prevents the data commit. The update pauses if live crypto is more than four days old or another active series is more than fourteen days old. The build also validates the snapshot without needing Git. After a failure, inspect the source outcome and affected rows before retrying. Do not bypass the gate or replace missing observations with yesterday's rate.
 
-How the merge picks one value per date (`scripts/merge.js`):
+### Choosing a rate
 
-1. Official daily sources win in order: BIS daily, then ECB (which fills the last few days because BIS daily data lags about 5 days), then Coin Metrics (crypto).
-2. Monthly averages (dated the 1st of the month) cover the years before the first daily value: BIS monthly, then IMF monthly, then World Bank Pink Sheet monthly (gold and silver from 1960).
-3. When no official source has a daily value from the last 30 days, unofficial daily feeds fill dates after the last official daily value (`market` wins over `yahoo` futures on shared dates, so `yahoo` fills 2000-08 to 2024-03 and any missing `market` day).
-
-Retired euro-area currencies (DEM, FRF, ITL, and 17 more) are rebuilt from BIS's euro-converted history with the EU's irrevocable conversion rates, up to the day each country adopted the euro.
+- For the same daily date, BIS wins, followed by ECB, IMF representative rates and Frankfurter. The IMF SDR table reports XDR per USD directly. Coin Metrics is the only accepted crypto feed.
+- Before the first daily month, prefer BIS monthly, then IMF and World Bank. Monthly snapshots remain available in the input files even when daily rows supersede them.
+- Frankfurter v2 supplies calculated institutional blends and pegs in units per USD. The updater checks recent matching dates against named contributors without republishing their individual quotes. It refreshes at least 45 days each run. ARS, BAM, MKD and RSD receive calculated quotes from November 2026 on dates without an official observation. Use `npm run scrape:frankfurter -- --full` for the full backfill, also scheduled on the first of the month.
+- Gold and silver are troy ounces per USD. Monthly World Bank history begins in January 1960. Daily calculated references begin on 19 February 1991. They can diverge from London spot prices, especially when only one contributor is available. Yahoo futures and the old market feed have been removed from the active dataset.
+- [Currency boundaries](scrapers/validity.js) apply across feeds. SLL restores old leones from the BIS backcast using 1,000 old leones per new leone. ZWL displays the 2019 currency regime through 4 April 2024. Earlier Zimbabwe histories remain in BIS source files. Retired euro currencies use BIS euro history and the irrevocable conversion rates.
+- [Syrian pound reform](https://sana.sy/en/syria/2286703/) exchanged 100 old pounds for one new pound. SYP retains the units of each period and omits mixed observations on January 1–6, 2026. KPW, IRR and YER can reflect different markets. IQD, LRD and ZMW have unresolved historical scale changes. Consult `breaks` before comparing across these dates.
 
 ## Deployment
 
@@ -99,6 +101,13 @@ The site is a set of static assets served by a Cloudflare Worker with no script 
 
 ## Sources & Credits
 
-Every row of every series names its source; the full list with links and official or unofficial status is on [fx.risanb.com/sources/](https://fx.risanb.com/sources/) and in `data/sources.json`. Fonts: Schibsted Grotesk and Fragment Mono via Fontsource. Charts: uPlot. Zip files: fflate.
+Access does not confer a blanket licence. Each ZIP includes the source registry. Retain attribution and follow the linked provider terms.
+
+- [BIS](https://www.bis.org/about/legal/permitted-use-statistics) supplies bilateral exchange rates. The Indonesian text is an independent translation. [ECB](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) euro reference rates are converted through same-date EUR/USD.
+- [IMF terms](https://www.imf.org/en/about/copyright-and-terms) apply to representative rates, SDR valuations and primary commodity data. Check permission for commercial reuse. [World Bank Pink Sheet](https://www.worldbank.org/en/research/commodity-markets) monthly metal prices are inverted from USD per troy ounce.
+- [Coin Metrics Community](https://coinmetrics.io/community-network-data/) prices are inverted from USD and credited under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Noncommercial use only.
+- [Frankfurter](https://frankfurter.dev/#faq) permits storage and commercial use of calculated blends including exports. Its provider-specific figures carry separate terms. Confirm permission for bulk republication before distributing a mirror.
+
+Every row of every merged series names its source; the full list with links and official or unofficial status is on [fx.risanb.com/sources/](https://fx.risanb.com/sources/) and in `data/sources.json`. Fonts: Schibsted Grotesk and Fragment Mono via Fontsource. Charts: uPlot. Zip files: fflate.
 
 Not financial advice. Check a rate with your bank or broker before you trade.
