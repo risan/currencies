@@ -1,0 +1,303 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { currencySlug, hasRatesFile, loadCurrencies, loadSources, readRateRows } from '../../../lib/data.js';
+import { formatDate, formatRate } from '../../../lib/format.js';
+import { LOCALES, DEFAULT_LOCALE, localizeHref, translator } from '../../../lib/i18n.js';
+
+export const getStaticPaths = () =>
+  LOCALES.flatMap((locale) =>
+    loadCurrencies().map((currency) => ({ params: { lang: locale === DEFAULT_LOCALE ? undefined : locale, code: currencySlug(currency.code) } })),
+  );
+
+const locale = Astro.currentLocale ?? 'en';
+const t = translator(locale);
+const currencies = loadCurrencies();
+const currency = currencies.find((candidate) => currencySlug(candidate.code) === Astro.params.code);
+const sourcesById = new Map(loadSources().map((source) => [source.id, source]));
+const hasRates = hasRatesFile(currency.code);
+const recentRows = hasRates ? readRateRows(currency.code).slice(-30).reverse() : [];
+const defaultBase = currency.code === 'USD' ? 'EUR' : 'USD';
+const range = currency.start ? `${formatDate(currency.start, locale)} – ${formatDate(currency.end, locale)}` : '–';
+const title = t('currency_title', { code: currency.code, name: currency.name });
+---
+
+<Base
+  title={title}
+  description={t('currency_description', { name: currency.name, code: currency.code, start: currency.start ?? '', end: currency.end ?? '' })}
+  section="currencies"
+>
+  <div class="page-head">
+    <p><a href={localizeHref('/', locale)}>← {t('back_to_list')}</a></p>
+    <h1><span class="mono">{currency.code}</span> {currency.name}</h1>
+    <dl class="stats">
+      <div>
+        <dt>{t('latest_value')}</dt>
+        <dd>
+          <span class="stat-value" id="latest-value">{formatRate(currency.latest.value, locale)}</span>
+          <span id="latest-pair" class="muted">{t('rate_per', { code: currency.code, base: 'USD' })}</span>
+          {!currency.official && <span class="badge badge-unofficial" title={t('unofficial_hint')}>{t('unofficial')}</span>}
+          <span class="muted" id="latest-date">{t('as_of', { date: formatDate(currency.latest.date, locale) })}</span>
+        </dd>
+      </div>
+      <div><dt>{t('col_kind')}</dt><dd><span class={`badge badge-kind-${currency.kind}`}>{t(`kind_${currency.kind}`)}</span></dd></div>
+      <div><dt>{t('data_range')}</dt><dd>{range}</dd></div>
+      <div><dt>{t('frequency_label')}</dt><dd>{t(`freq_${currency.frequency}`)}</dd></div>
+    </dl>
+  </div>
+
+  <section
+    id="chart-root"
+    data-code={currency.code}
+    data-locale={locale}
+    data-default-base={defaultBase}
+    data-as-of-template={t('as_of', { date: '{date}' })}
+    data-pair-template={t('rate_per', { code: '{code}', base: '{base}' })}
+    data-empty-template={t('chart_empty', { code: '{code}', base: '{base}' })}
+    data-error={t('chart_error')}
+    data-loading={t('chart_loading')}
+  >
+    <div class="toolbar">
+      <label class="field">
+        <span>{t('base_label')}</span>
+        <select id="base">
+          {currencies.map((candidate) => <option value={candidate.code} selected={candidate.code === defaultBase}>{candidate.code} · {candidate.name}</option>)}
+        </select>
+      </label>
+      <div class="field">
+        <span id="range-label">{t('range_label')}</span>
+        <div class="seg" role="group" aria-labelledby="range-label" id="ranges">
+          <button type="button" data-range="1M" aria-pressed="false">1M</button>
+          <button type="button" data-range="1Y" aria-pressed="false">1Y</button>
+          <button type="button" data-range="5Y" aria-pressed="false">5Y</button>
+          <button type="button" data-range="10Y" aria-pressed="false">10Y</button>
+          <button type="button" data-range="Max" aria-pressed="true">{t('range_max')}</button>
+        </div>
+      </div>
+    </div>
+    <div class="chart-panel">
+      <div class="chart" id="chart" role="img" aria-label={t('chart_label')}></div>
+      <p class="chart-message" id="chart-message">{t('chart_loading')}</p>
+    </div>
+    <p class="muted">{t('chart_note')}</p>
+  </section>
+
+  <section class="section">
+    <h2>{t('downloads')}</h2>
+    {hasRates ? (
+      <div class="button-row">
+        <a class="button" href={`/csv/rates/${currency.code}.csv`} download>{t('download_csv')} · {currency.code}.csv</a>
+        <a class="button" href={`/api/rates/${currency.code}.json`}>{t('download_json')} · {currency.code}.json</a>
+        <a class="button" href={localizeHref('/download/', locale)}>{t('download_all')}</a>
+      </div>
+    ) : (
+      <p class="muted">{t('usd_note')}</p>
+    )}
+  </section>
+
+  {hasRates && (
+    <section class="section">
+      <h2>{t('recent_rows')}</h2>
+      <p class="muted">{t('recent_note', { code: currency.code })}</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>{t('col_date')}</th><th class="num">{t('col_value')}</th><th>{t('col_source')}</th></tr>
+          </thead>
+          <tbody>
+            {recentRows.map((row) => {
+              const source = sourcesById.get(row.source);
+
+              return (
+                <tr>
+                  <td>{formatDate(row.date, locale)}</td>
+                  <td class="num">{formatRate(row.value, locale)}</td>
+                  <td>
+                    {source ? <a href={source.url} rel="noopener">{source.name}</a> : row.source}
+                    {source && !source.official && <span class="badge badge-unofficial">{t('unofficial')}</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  import uPlot from 'uplot';
+  import 'uplot/dist/uPlot.min.css';
+  import { formatDate, formatRate } from '../../../lib/format.js';
+  import { crossRates, prepareSeries } from '../../../lib/rates.js';
+
+  const root = document.querySelector('#chart-root');
+  const { code, locale, defaultBase } = root.dataset;
+  const chartElement = document.querySelector('#chart');
+  const message = document.querySelector('#chart-message');
+  const baseSelect = document.querySelector('#base');
+  const rangeButtons = [...document.querySelectorAll('#ranges button')];
+  const RANGE_YEARS = { '1M': 1 / 12, '1Y': 1, '5Y': 5, '10Y': 10 };
+  const seriesCache = new Map();
+
+  let points = [];
+  let chart = null;
+  let range = 'Max';
+
+  async function loadSeries(seriesCode) {
+    if (seriesCode === 'USD') {
+      return prepareSeries(null);
+    }
+
+    if (!seriesCache.has(seriesCode)) {
+      seriesCache.set(seriesCode, fetch(`/api/rates/${seriesCode}.json`).then((response) => {
+        if (!response.ok) {
+          throw new Error(`${seriesCode}: ${response.status}`);
+        }
+
+        return response.json();
+      }).then(prepareSeries));
+    }
+
+    return seriesCache.get(seriesCode);
+  }
+
+  const secondsOf = (date) => Date.parse(`${date}T00:00:00Z`) / 1000;
+
+  function cutoffDate(rangeName) {
+    const last = new Date(`${points.at(-1)[0]}T00:00:00Z`);
+
+    if (rangeName === '1M') {
+      last.setUTCMonth(last.getUTCMonth() - 1);
+    } else {
+      last.setUTCFullYear(last.getUTCFullYear() - RANGE_YEARS[rangeName]);
+    }
+
+    return last.toISOString().slice(0, 10);
+  }
+
+  const cssColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  function drawChart() {
+    chart?.destroy();
+    chart = null;
+
+    const visible = range === 'Max' ? points : points.filter(([date]) => date >= cutoffDate(range));
+    const axis = { stroke: cssColor('--muted'), grid: { stroke: cssColor('--grid'), width: 1 }, ticks: { stroke: cssColor('--grid'), width: 1 } };
+
+    chart = new uPlot(
+      {
+        width: chartElement.clientWidth,
+        height: 320,
+        scales: { x: { time: true } },
+        series: [
+          { value: (_, seconds) => (seconds === null ? '–' : formatDate(new Date(seconds * 1000).toISOString().slice(0, 10), locale)) },
+          { label: `${code}/${baseSelect.value}`, stroke: cssColor('--series'), width: 1.5, points: { show: false }, value: (_, value) => (value === null ? '–' : formatRate(value, locale)) },
+        ],
+        axes: [axis, { ...axis, size: 72, values: (_, ticks) => ticks.map((tick) => formatRate(tick, locale)) }],
+      },
+      [visible.map(([date]) => secondsOf(date)), visible.map(([, value]) => value)],
+      chartElement,
+    );
+  }
+
+  function updateRangeButtons() {
+    const first = points[0][0];
+
+    for (const button of rangeButtons) {
+      const reachesBack = button.dataset.range === 'Max' || first <= cutoffDate(button.dataset.range);
+
+      button.disabled = !reachesBack;
+      button.setAttribute('aria-pressed', String(button.dataset.range === range));
+    }
+  }
+
+  function showLatest(base) {
+    const [date, value] = points.at(-1);
+
+    document.querySelector('#latest-value').textContent = formatRate(value, locale);
+    document.querySelector('#latest-pair').textContent = root.dataset.pairTemplate.replace('{code}', code).replace('{base}', base);
+    document.querySelector('#latest-date').textContent = root.dataset.asOfTemplate.replace('{date}', formatDate(date, locale));
+  }
+
+  function showMessage(text) {
+    chart?.destroy();
+    chart = null;
+    chartElement.hidden = true;
+    message.hidden = false;
+    message.textContent = text;
+  }
+
+  async function update() {
+    const base = baseSelect.value;
+
+    for (const button of rangeButtons) {
+      button.disabled = true;
+    }
+
+    showMessage(root.dataset.loading);
+
+    try {
+      const [quote, baseSeries] = await Promise.all([loadSeries(code), loadSeries(base)]);
+
+      if (base !== baseSelect.value) {
+        return;
+      }
+
+      points = crossRates(quote, baseSeries);
+    } catch {
+      showMessage(root.dataset.error);
+
+      return;
+    }
+
+    if (points.length === 0) {
+      showMessage(root.dataset.emptyTemplate.replace('{code}', code).replace('{base}', base));
+
+      return;
+    }
+
+    if (range !== 'Max' && points[0][0] > cutoffDate(range)) {
+      range = 'Max';
+    }
+
+    chartElement.hidden = false;
+    message.hidden = true;
+    updateRangeButtons();
+    showLatest(base);
+    drawChart();
+
+    const params = new URLSearchParams(location.search);
+
+    if (base === defaultBase) {
+      params.delete('base');
+    } else {
+      params.set('base', base);
+    }
+
+    history.replaceState(null, '', `${location.pathname}${params.size > 0 ? `?${params}` : ''}`);
+  }
+
+  baseSelect.addEventListener('change', update);
+
+  document.querySelector('#ranges').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+
+    if (button && !button.disabled) {
+      range = button.dataset.range;
+      updateRangeButtons();
+      drawChart();
+    }
+  });
+
+  new ResizeObserver(() => chart?.setSize({ width: chartElement.clientWidth, height: 320 })).observe(chartElement);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => points.length > 0 && drawChart());
+
+  const requestedBase = new URLSearchParams(location.search).get('base');
+
+  if (requestedBase && [...baseSelect.options].some((option) => option.value === requestedBase.toUpperCase())) {
+    baseSelect.value = requestedBase.toUpperCase();
+  }
+
+  update();
+</script>

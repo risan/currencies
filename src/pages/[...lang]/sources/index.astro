@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { loadSources } from '../../../lib/data.js';
+import { localePaths, translator } from '../../../lib/i18n.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'en';
+const t = translator(locale);
+const sources = loadSources();
+---
+
+<Base title={t('sources_title')} description={t('sources_lede')} section="sources">
+  <div class="page-head">
+    <h1>{t('sources_title')}</h1>
+    <p class="lede">{t('sources_lede')}</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{t('col_source_name')}</th><th>{t('col_status')}</th><th>{t('col_frequency')}</th></tr></thead>
+      <tbody>
+        {sources.map((source) => (
+          <tr id={source.id}>
+            <td><a href={source.url} rel="noopener">{source.name}</a> <code>{source.id}</code></td>
+            <td>{source.official ? t('official') : <span class="badge badge-unofficial">{t('unofficial')}</span>}</td>
+            <td>{t(`freq_${source.frequency}`)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted section">{t('sources_note')}</p>
+</Base>

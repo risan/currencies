@@ -1,0 +1,3356 @@
+[
+  {
+    "code": "AED",
+    "name": "United Arab Emirates Dirham",
+    "kind": "fiat",
+    "start": "1966-01-01",
+    "end": "2026-12-14",
+    "latest": {
+      "date": "2026-12-14",
+      "value": 3.6725,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "AFN",
+    "name": "Afghan Afghani",
+    "kind": "fiat",
+    "start": "1955-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 67.14611,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "ALL",
+    "name": "Albanian Lek",
+    "kind": "fiat",
+    "start": "1992-01-01",
+    "end": "2026-12-14",
+    "latest": {
+      "date": "2026-12-14",
+      "value": 83.14,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "AMD",
+    "name": "Armenian Dram",
+    "kind": "fiat",
+    "start": "1992-04-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 358.2407,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "ANG",
+    "name": "Netherlands Antillean Guilder",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1.797123,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "AOA",
+    "name": "Angolan Kwanza",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 923.7298,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "ARS",
+    "name": "Argentine Peso",
+    "kind": "fiat",
+    "start": "1940-01-01",
+    "end": "2026-12-04",
+    "latest": {
+      "date": "2026-12-04",
+      "value": 1619.0835,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "ATS",
+    "name": "Austrian Schilling",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 11.793705,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "AUD",
+    "name": "Australian Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 1.545964,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "AWG",
+    "name": "Aruban Florin",
+    "kind": "fiat",
+    "start": "1986-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1.79,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "AZN",
+    "name": "Azerbaijani Manat",
+    "kind": "fiat",
+    "start": "1992-12-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1.701045,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BAM",
+    "name": "Bosnia-Herzegovina Convertible Mark",
+    "kind": "fiat",
+    "start": "1997-01-01",
+    "end": "2026-11-30",
+    "latest": {
+      "date": "2026-11-30",
+      "value": 1.785005,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "BBD",
+    "name": "Barbadian Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BDT",
+    "name": "Bangladeshi Taka",
+    "kind": "fiat",
+    "start": "1970-05-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 124.7228,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BEF",
+    "name": "Belgian Franc",
+    "kind": "retired",
+    "start": "1953-09-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 34.574602,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "BGN",
+    "name": "Bulgarian Lev",
+    "kind": "fiat",
+    "start": "2000-07-19",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1.83285,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "ecb",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BHD",
+    "name": "Bahraini Dinar",
+    "kind": "fiat",
+    "start": "1966-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 0.376,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BIF",
+    "name": "Burundian Franc",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 3014.755,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BMD",
+    "name": "Bermudan Dollar",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BND",
+    "name": "Brunei Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 1.3004,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "BOB",
+    "name": "Bolivian Boliviano",
+    "kind": "fiat",
+    "start": "1959-03-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 11.73914,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BRL",
+    "name": "Brazilian Real",
+    "kind": "fiat",
+    "start": "1953-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 5.675635,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "BSD",
+    "name": "Bahamian Dollar",
+    "kind": "fiat",
+    "start": "1940-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BTC",
+    "name": "Bitcoin",
+    "kind": "crypto",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 0.00002156014,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BTN",
+    "name": "Bhutanese Ngultrum",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 92.361,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BWP",
+    "name": "Botswanan Pula",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 14.44822,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BYN",
+    "name": "Belarusian Ruble",
+    "kind": "fiat",
+    "start": "1994-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 3.047965,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "BZD",
+    "name": "Belize Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2.016421,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "CAD",
+    "name": "Canadian Dollar",
+    "kind": "fiat",
+    "start": "1945-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 1.443666,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "CDF",
+    "name": "Congolese Franc",
+    "kind": "fiat",
+    "start": "1983-09-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2275.127,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "CHF",
+    "name": "Swiss Franc",
+    "kind": "fiat",
+    "start": "1953-09-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 0.8681801,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "CLP",
+    "name": "Chilean Peso",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 1030.7,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "CNY",
+    "name": "Chinese Yuan",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 6.703756,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "COP",
+    "name": "Colombian Peso",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-14",
+    "latest": {
+      "date": "2026-12-14",
+      "value": 3507.07,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "CRC",
+    "name": "Costa Rican Colón",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 442.9866,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "CUC",
+    "name": "Cuban Convertible Peso",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1.000232,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "CUP",
+    "name": "Cuban Peso",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 24.08877,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "CVE",
+    "name": "Cape Verdean Escudo",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 103.3364,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "CYP",
+    "name": "Cypriot Pound",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "2007-12-31",
+    "latest": {
+      "date": "2007-12-31",
+      "value": 0.39757487,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "CZK",
+    "name": "Czech Koruna",
+    "kind": "fiat",
+    "start": "1993-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 22.88864,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "DEM",
+    "name": "German Mark",
+    "kind": "retired",
+    "start": "1953-09-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 1.6763067,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "DJF",
+    "name": "Djiboutian Franc",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 178.6216,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "DKK",
+    "name": "Danish Krone",
+    "kind": "fiat",
+    "start": "1953-09-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 6.983931,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "DOP",
+    "name": "Dominican Peso",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 61.38535,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "DZD",
+    "name": "Algerian Dinar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-02",
+    "latest": {
+      "date": "2026-12-02",
+      "value": 137.5966,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "EEK",
+    "name": "Estonian Kroon",
+    "kind": "retired",
+    "start": "1992-06-01",
+    "end": "2010-12-31",
+    "latest": {
+      "date": "2010-12-31",
+      "value": 11.709775,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "EGP",
+    "name": "Egyptian Pound",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 54.15381,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "ERN",
+    "name": "Eritrean Nakfa",
+    "kind": "fiat",
+    "start": "1957-02-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 15,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "ESP",
+    "name": "Spanish Peseta",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 142.60645,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "ETB",
+    "name": "Ethiopian Birr",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 162.3243,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "ETH",
+    "name": "Ethereum",
+    "kind": "crypto",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 0.0006472718,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "EUR",
+    "name": "Euro",
+    "kind": "fiat",
+    "start": "1974-06-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 0.9342302,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "FIM",
+    "name": "Finnish Markka",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 5.0959782,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "FJD",
+    "name": "Fijian Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2.342568,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "FKP",
+    "name": "Falkland Islands Pound",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 0.7829897,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "FRF",
+    "name": "French Franc",
+    "kind": "retired",
+    "start": "1953-09-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 5.6220894,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "GBP",
+    "name": "British Pound",
+    "kind": "fiat",
+    "start": "1791-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 0.7814649,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "GEL",
+    "name": "Georgian Lari",
+    "kind": "fiat",
+    "start": "1995-10-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2.584996,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "GHS",
+    "name": "Ghanaian Cedi",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 11.9648,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "GIP",
+    "name": "Gibraltar Pound",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 0.7829897,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "GMD",
+    "name": "Gambian Dalasi",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 74.66057,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "GNF",
+    "name": "Guinean Franc",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 8969.252,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "GRD",
+    "name": "Greek Drachma",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "2000-12-29",
+    "latest": {
+      "date": "2000-12-29",
+      "value": 366.20096,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "GTQ",
+    "name": "Guatemalan Quetzal",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 7.654703,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "GYD",
+    "name": "Guyanaese Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 209.3927,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "HKD",
+    "name": "Hong Kong Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 7.835202,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "HNL",
+    "name": "Honduran Lempira",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 26.91027,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "HRK",
+    "name": "Croatian Kuna",
+    "kind": "retired",
+    "start": "1992-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 7.060742,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "HTG",
+    "name": "Haitian Gourde",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 132.1943,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "HUF",
+    "name": "Hungarian Forint",
+    "kind": "fiat",
+    "start": "1949-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 341.648,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "IDR",
+    "name": "Indonesian Rupiah",
+    "kind": "fiat",
+    "start": "1967-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 18420.55,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "IEP",
+    "name": "Irish Pound",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 0.67500693,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "ILS",
+    "name": "Israeli New Shekel",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 3.317265,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "INR",
+    "name": "Indian Rupee",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 92.31409,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "IQD",
+    "name": "Iraqi Dinar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1512.15,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "IRR",
+    "name": "Iranian Rial",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2032805,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "ISK",
+    "name": "Icelandic Króna",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 127.429,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "ITL",
+    "name": "Italian Lira",
+    "kind": "retired",
+    "start": "1955-08-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 1659.5422,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "JMD",
+    "name": "Jamaican Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 158.3607,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "JOD",
+    "name": "Jordanian Dinar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 0.709,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "JPY",
+    "name": "Japanese Yen",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 161.5004,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "KES",
+    "name": "Kenyan Shilling",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 130.4116,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "KGS",
+    "name": "Kyrgyz Som",
+    "kind": "fiat",
+    "start": "1993-05-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 87.45529,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "KHR",
+    "name": "Cambodian Riel",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 4076.505,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "KMF",
+    "name": "Comorian Franc",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 461.0336,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "KPW",
+    "name": "North Korean Won",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 900.2092,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "KRW",
+    "name": "South Korean Won",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 1345.049,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "KWD",
+    "name": "Kuwaiti Dinar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 0.30995,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "KYD",
+    "name": "Cayman Islands Dollar",
+    "kind": "fiat",
+    "start": "1970-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 0.8201849,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "KZT",
+    "name": "Kazakhstani Tenge",
+    "kind": "fiat",
+    "start": "1993-11-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 463.5621,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "LAK",
+    "name": "Laotian Kip",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 22591.48,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "LBP",
+    "name": "Lebanese Pound",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 89967.1,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "LKR",
+    "name": "Sri Lankan Rupee",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 332.94,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "LRD",
+    "name": "Liberian Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 161.8152,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "LSL",
+    "name": "Lesotho Loti",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 17.74323,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "LTL",
+    "name": "Lithuanian Litas",
+    "kind": "retired",
+    "start": "1992-12-01",
+    "end": "2014-12-31",
+    "latest": {
+      "date": "2014-12-31",
+      "value": 2.843916,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "LUF",
+    "name": "Luxembourgian Franc",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 34.574602,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "LVL",
+    "name": "Latvian Lats",
+    "kind": "retired",
+    "start": "1992-02-01",
+    "end": "2013-12-31",
+    "latest": {
+      "date": "2013-12-31",
+      "value": 0.5096074,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "LYD",
+    "name": "Libyan Dinar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 6.545528,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "MAD",
+    "name": "Moroccan Dirham",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 10.35037,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "MDL",
+    "name": "Moldovan Leu",
+    "kind": "fiat",
+    "start": "1994-05-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 18.71295,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "MGA",
+    "name": "Malagasy Ariary",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 4637.972,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "MKD",
+    "name": "Macedonian Denar",
+    "kind": "fiat",
+    "start": "1993-01-01",
+    "end": "2026-12-10",
+    "latest": {
+      "date": "2026-12-10",
+      "value": 56.65,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "MMK",
+    "name": "Myanmar Kyat",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2099.991,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "MNT",
+    "name": "Mongolian Tugrik",
+    "kind": "fiat",
+    "start": "1990-07-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 3623.35,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "MOP",
+    "name": "Macanese Pataca",
+    "kind": "fiat",
+    "start": "1967-12-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 8.070558,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "MRO",
+    "name": "Mauritanian Ouguiya (1973–2017)",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "2024-08-01",
+    "latest": {
+      "date": "2024-08-01",
+      "value": 396,
+      "source": "bis-monthly"
+    },
+    "frequency": "monthly",
+    "sources": [
+      "bis-monthly"
+    ],
+    "official": true
+  },
+  {
+    "code": "MRU",
+    "name": "Mauritanian Ouguiya",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 41.06597,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "MTL",
+    "name": "Maltese Lira",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "2007-12-31",
+    "latest": {
+      "date": "2007-12-31",
+      "value": 0.29162435,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "MUR",
+    "name": "Mauritian Rupee",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 47.4085,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "MVR",
+    "name": "Maldivian Rufiyaa",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 15.42972,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "MWK",
+    "name": "Malawian Kwacha",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1736.947,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "MXN",
+    "name": "Mexican Peso",
+    "kind": "fiat",
+    "start": "1954-04-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 19.9887,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "MYR",
+    "name": "Malaysian Ringgit",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 4.186005,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "MZN",
+    "name": "Mozambican Metical",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 63.87487,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "NAD",
+    "name": "Namibian Dollar",
+    "kind": "fiat",
+    "start": "1961-02-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 17.74323,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "NGN",
+    "name": "Nigerian Naira",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1392.27,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "NIO",
+    "name": "Nicaraguan Córdoba",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 36.64837,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "NLG",
+    "name": "Dutch Guilder",
+    "kind": "retired",
+    "start": "1953-09-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 1.8887602,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "NOK",
+    "name": "Norwegian Krone",
+    "kind": "fiat",
+    "start": "1953-12-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 9.996263,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "NPR",
+    "name": "Nepalese Rupee",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 147.8469,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "NZD",
+    "name": "New Zealand Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 1.867433,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "OMR",
+    "name": "Omani Rial",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 0.3845,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "PAB",
+    "name": "Panamanian Balboa",
+    "kind": "fiat",
+    "start": "1940-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "PEN",
+    "name": "Peruvian Sol",
+    "kind": "fiat",
+    "start": "1960-01-01",
+    "end": "2026-12-14",
+    "latest": {
+      "date": "2026-12-14",
+      "value": 3.469,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "PGK",
+    "name": "Papua New Guinean Kina",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 4.566835,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "PHP",
+    "name": "Philippine Peso",
+    "kind": "fiat",
+    "start": "1945-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 64.14425,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "PKR",
+    "name": "Pakistani Rupee",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 276.2845,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "PLN",
+    "name": "Polish Zloty",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 4.146394,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "PTE",
+    "name": "Portuguese Escudo",
+    "kind": "retired",
+    "start": "1908-10-01",
+    "end": "1998-12-31",
+    "latest": {
+      "date": "1998-12-31",
+      "value": 171.82951,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "PYG",
+    "name": "Paraguayan Guarani",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 6278.862,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "QAR",
+    "name": "Qatari Riyal",
+    "kind": "fiat",
+    "start": "1966-01-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 3.64,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "RON",
+    "name": "Romanian Leu",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 4.997851,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "RSD",
+    "name": "Serbian Dinar",
+    "kind": "fiat",
+    "start": "1994-02-01",
+    "end": "2026-12-11",
+    "latest": {
+      "date": "2026-12-11",
+      "value": 109.2078,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "RUB",
+    "name": "Russian Ruble",
+    "kind": "fiat",
+    "start": "1992-06-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 83.4818,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "RWF",
+    "name": "Rwandan Franc",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1479.546,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SAR",
+    "name": "Saudi Riyal",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-11",
+    "latest": {
+      "date": "2026-12-11",
+      "value": 3.75,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "SBD",
+    "name": "Solomon Islands Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 8.214949,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SCR",
+    "name": "Seychellois Rupee",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 14.69777,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SDG",
+    "name": "Sudanese Pound",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 600.1755,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SEK",
+    "name": "Swedish Krona",
+    "kind": "fiat",
+    "start": "1953-09-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 10.54092,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "SGD",
+    "name": "Singapore Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 1.301663,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "SHP",
+    "name": "St. Helena Pound",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 0.7829897,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SIT",
+    "name": "Slovenian Tolar",
+    "kind": "retired",
+    "start": "1991-10-01",
+    "end": "2006-12-29",
+    "latest": {
+      "date": "2006-12-29",
+      "value": 181.95889,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "SKK",
+    "name": "Slovak Koruna",
+    "kind": "retired",
+    "start": "1993-01-01",
+    "end": "2008-12-31",
+    "latest": {
+      "date": "2008-12-31",
+      "value": 21.646917,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "SLE",
+    "name": "Sierra Leonean Leone",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 23.74504,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SLL",
+    "name": "Sierra Leonean Leone (1964—2022)",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 23745.04,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SOS",
+    "name": "Somali Shilling",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 552.5419,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SRD",
+    "name": "Surinamese Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 37.57076,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SSP",
+    "name": "South Sudanese Pound",
+    "kind": "fiat",
+    "start": "2011-07-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 6047.134,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "STD",
+    "name": "São Tomé & Príncipe Dobra (1977–2017)",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "2026-09-01",
+    "latest": {
+      "date": "2026-09-01",
+      "value": 21254.285,
+      "source": "bis-monthly"
+    },
+    "frequency": "monthly",
+    "sources": [
+      "bis-monthly"
+    ],
+    "official": true
+  },
+  {
+    "code": "STN",
+    "name": "São Tomé & Príncipe Dobra",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 22.91244,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SVC",
+    "name": "Salvadoran Colón",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 8.75,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SYP",
+    "name": "Syrian Pound",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 13005.02,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "SZL",
+    "name": "Swazi Lilangeni",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 17.74323,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "THB",
+    "name": "Thai Baht",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 34.2003,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "TJS",
+    "name": "Tajikistani Somoni",
+    "kind": "fiat",
+    "start": "1992-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 9.26655,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "TMT",
+    "name": "Turkmenistani Manat",
+    "kind": "fiat",
+    "start": "1996-04-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 3.502646,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "TND",
+    "name": "Tunisian Dinar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 3.110592,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "TOP",
+    "name": "Tongan Paʻanga",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2.481154,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "TRY",
+    "name": "Turkish Lira",
+    "kind": "fiat",
+    "start": "1950-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 51.41741,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "TTD",
+    "name": "Trinidad & Tobago Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-14",
+    "latest": {
+      "date": "2026-12-14",
+      "value": 6.7523,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "TWD",
+    "name": "New Taiwan Dollar",
+    "kind": "fiat",
+    "start": "1983-10-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 33.12,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "TZS",
+    "name": "Tanzanian Shilling",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2769.732,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "UAH",
+    "name": "Ukrainian Hryvnia",
+    "kind": "fiat",
+    "start": "1992-12-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 45.3354,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "UGX",
+    "name": "Ugandan Shilling",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 4325.034,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "UYU",
+    "name": "Uruguayan Peso",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-11",
+    "latest": {
+      "date": "2026-12-11",
+      "value": 41.513,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "UZS",
+    "name": "Uzbekistani Som",
+    "kind": "fiat",
+    "start": "1994-07-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 12119.53,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "VEF",
+    "name": "Venezuelan Bolívar (2008–2018)",
+    "kind": "retired",
+    "start": "1965-01-01",
+    "end": "2018-08-17",
+    "latest": {
+      "date": "2018-08-17",
+      "value": 248209.9219,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "VES",
+    "name": "Venezuelan Bolívar",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 939.7977,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "VND",
+    "name": "Vietnamese Dong",
+    "kind": "fiat",
+    "start": "1983-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 26052.18,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "VUV",
+    "name": "Vanuatu Vatu",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 123.0675,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "WST",
+    "name": "Samoan Tala",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2.856287,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "XAF",
+    "name": "Central African CFA Franc",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 614.7114,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "XAG",
+    "name": "Silver (troy ounce)",
+    "kind": "metal",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 0.02342751,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "XAU",
+    "name": "Gold (troy ounce)",
+    "kind": "metal",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 0.0002736739,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "XCD",
+    "name": "East Caribbean Dollar",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 2.700538,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "XCG",
+    "name": "Caribbean guilder",
+    "kind": "fiat",
+    "start": "2025-04-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 1.797123,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "XDR",
+    "name": "IMF Special Drawing Right",
+    "kind": "sdr",
+    "start": "1974-07-01",
+    "end": "2026-12-15",
+    "latest": {
+      "date": "2026-12-15",
+      "value": 0.7519,
+      "source": "bis-daily"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-daily"
+    ],
+    "official": true
+  },
+  {
+    "code": "XOF",
+    "name": "West African CFA Franc",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 614.7114,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "XPF",
+    "name": "CFP Franc",
+    "kind": "fiat",
+    "start": "2024-03-02",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 111.8283,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "YER",
+    "name": "Yemeni Rial",
+    "kind": "fiat",
+    "start": "1990-05-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 236.5551,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "ZAR",
+    "name": "South African Rand",
+    "kind": "fiat",
+    "start": "1900-01-01",
+    "end": "2026-12-18",
+    "latest": {
+      "date": "2026-12-18",
+      "value": 17.7201,
+      "source": "ecb"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "bis-daily",
+      "ecb"
+    ],
+    "official": true
+  },
+  {
+    "code": "ZMW",
+    "name": "Zambian Kwacha",
+    "kind": "fiat",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 22.15368,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "ZWG",
+    "name": "Zimbabwean Gold",
+    "kind": "fiat",
+    "start": "2024-07-13",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 26.59356,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "market"
+    ],
+    "official": false
+  },
+  {
+    "code": "ZWL",
+    "name": "Zimbabwean Dollar (2009–2024)",
+    "kind": "retired",
+    "start": "1957-01-01",
+    "end": "2026-12-20",
+    "latest": {
+      "date": "2026-12-20",
+      "value": 66449.98,
+      "source": "market"
+    },
+    "frequency": "daily",
+    "sources": [
+      "bis-monthly",
+      "market"
+    ],
+    "official": false
+  }
+]

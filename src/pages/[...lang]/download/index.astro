@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { listArchives } from '../../../lib/archives.js';
+import { formatBytes } from '../../../lib/format.js';
+import { localePaths, translator } from '../../../lib/i18n.js';
+
+export const getStaticPaths = () => localePaths();
+
+const locale = Astro.currentLocale ?? 'en';
+const t = translator(locale);
+const archives = listArchives();
+---
+
+<Base title={t('download_title')} description={t('download_lede')} section="download">
+  <div class="page-head">
+    <h1>{t('download_title')}</h1>
+    <p class="lede">{t('download_lede')}</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{t('download_archive')}</th><th>{t('download_contents')}</th><th class="num">{t('download_size')}</th></tr></thead>
+      <tbody>
+        {archives.map((archive) => (
+          <tr>
+            <td><a href={`/download/${archive.name}.zip`}>{archive.name}.zip</a></td>
+            <td>{t('download_contents_text', { count: archive.count, first: archive.first, last: archive.last })}</td>
+            <td class="num">{formatBytes(archive.bytes)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Base>

@@ -1,0 +1,28 @@
+{
+  "name": "currencies",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "scrape:bis": "node scrapers/bis.js",
+    "scrape:ecb": "node scrapers/ecb.js",
+    "scrape:market": "node scrapers/market.js",
+    "merge": "node scripts/merge.js",
+    "dev": "astro dev",
+    "build": "astro build && node scripts/check-dist.js",
+    "preview": "wrangler dev",
+    "test": "node --test --test-concurrency=2 src/lib/*.test.js scrapers/*.test.js scripts/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.0",
+    "@fontsource/fragment-mono": "^5.3.0",
+    "astro": "^7.3.8",
+    "fflate": "^0.8.3",
+    "uplot": "^1.6.32"
+  },
+  "devDependencies": {
+    "wrangler": "^4.149.0"
+  }
+}

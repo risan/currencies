@@ -1,0 +1,73 @@
+---
+import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource/fragment-mono/400.css';
+import '../styles/global.css';
+import mainFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import { LOCALES, localizeHref, translator, unlocalizedPath } from '../lib/i18n.js';
+
+const { title, description, section, indexable = true, alternatePath } = Astro.props;
+
+const locale = Astro.currentLocale ?? 'en';
+const t = translator(locale);
+const pagePath = unlocalizedPath(Astro.url.pathname);
+const switchPath = alternatePath ?? pagePath;
+const absoluteUrl = (targetLocale) => new URL(localizeHref(pagePath, targetLocale), Astro.site).href;
+
+const NAV_LINKS = [
+  ['currencies', '/', t('nav_currencies')],
+  ['download', '/download/', t('nav_download')],
+  ['api', '/api/', t('nav_api')],
+  ['sources', '/sources/', t('nav_sources')],
+];
+
+const LANGUAGE_NAMES = { en: 'English', id: 'Bahasa Indonesia' };
+const [footerCreditStart, footerCreditEnd] = t('footer_credit', { sources: '\u0000' }).split('\u0000');
+const faviconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#2e3a8c"/><text x="16" y="23" font-size="20" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#dc9a66">$</text></svg>';
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description ?? t('site_description')} />
+    <meta name="color-scheme" content="light dark" />
+    {indexable && <link rel="canonical" href={absoluteUrl(locale)} />}
+    {indexable && LOCALES.map((alternate) => <link rel="alternate" hreflang={alternate} href={absoluteUrl(alternate)} />)}
+    {indexable && <link rel="alternate" hreflang="x-default" href={absoluteUrl('en')} />}
+    {!indexable && <meta name="robots" content="noindex" />}
+    <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(faviconSvg)}`} />
+    <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
+    <title>{title === undefined ? t('site_name') : `${title} · ${t('site_name')}`}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t('skip_to_content')}</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="wordmark" href={localizeHref('/', locale)}>FX <span>{t('site_name')}</span></a>
+        <nav class="site-nav" aria-label={t('nav_main')}>
+          {NAV_LINKS.map(([key, href, label]) => (
+            <a href={localizeHref(href, locale)} aria-current={section === key ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+        <nav class="lang-switch" aria-label={t('language_label')}>
+          {LOCALES.map((target) => (
+            target === locale
+              ? <span lang={target} aria-current="true" title={LANGUAGE_NAMES[target]}>{target.toUpperCase()}</span>
+              : <a href={localizeHref(switchPath, target)} lang={target} hreflang={target} title={LANGUAGE_NAMES[target]}>{target.toUpperCase()}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-body">
+        <p>{footerCreditStart}<a href={localizeHref('/sources/', locale)}>{t('footer_sources_link')}</a>{footerCreditEnd} {t('footer_disclaimer')}</p>
+        <p>{t('footer_market_note')}</p>
+        <p><a href="https://github.com/risan/currencies">{t('footer_source_code')}</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

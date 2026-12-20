@@ -1,0 +1,76 @@
+name: Update data
+
+on:
+  schedule:
+    # 16:20 UTC, after the ECB publishes its reference rates (about 15:00 UTC), and 04:20 UTC to catch BIS and
+    # market updates that land overnight.
+    - cron: "20 16 * * *"
+    - cron: "20 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Test scrapers and merge
+        run: node --test --test-concurrency=2 scrapers/*.test.js scripts/*.test.js
+
+      # Each source runs even when an earlier one failed; a failed step shows red and fails the run.
+      - name: BIS
+        id: bis
+        if: success() || failure()
+        run: node scrapers/bis.js
+
+      - name: ECB
+        id: ecb
+        if: success() || failure()
+        run: node scrapers/ecb.js
+
+      - name: Market feed
+        id: market
+        if: success() || failure()
+        run: node scrapers/market.js
+
+      - name: Merge
+        id: merge
+        if: success() || failure()
+        run: node scripts/merge.js
+
+      - name: Commit data
+        if: (success() || failure()) && steps.merge.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git commit -m "Update data $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "| Source | Outcome |"
+            echo "|---|---|"
+            echo "| BIS | ${{ steps.bis.outcome }} |"
+            echo "| ECB | ${{ steps.ecb.outcome }} |"
+            echo "| Market feed | ${{ steps.market.outcome }} |"
+            echo "| Merge | ${{ steps.merge.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"

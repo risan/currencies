@@ -1,0 +1,6 @@
+[
+  {"id": "bis-daily", "name": "BIS (Bank for International Settlements), daily", "url": "https://data.bis.org/topics/XRU", "official": true, "frequency": "daily"},
+  {"id": "bis-monthly", "name": "BIS (Bank for International Settlements), monthly average", "url": "https://data.bis.org/topics/XRU", "official": true, "frequency": "monthly"},
+  {"id": "ecb", "name": "European Central Bank euro reference rates", "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html", "official": true, "frequency": "daily"},
+  {"id": "market", "name": "Free market aggregator (fawazahmed0 exchange-api), unofficial", "url": "https://github.com/fawazahmed0/exchange-api", "official": false, "frequency": "daily"}
+]
