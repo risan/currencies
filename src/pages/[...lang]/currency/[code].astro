@@ -292,6 +292,7 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
 
   new ResizeObserver(() => chart?.setSize({ width: chartElement.clientWidth, height: 320 })).observe(chartElement);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => points.length > 0 && drawChart());
+  window.addEventListener('themechange', () => points.length > 0 && drawChart());
 
   const requestedBase = new URLSearchParams(location.search).get('base');
 

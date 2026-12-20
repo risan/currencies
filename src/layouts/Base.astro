@@ -21,6 +21,7 @@ const NAV_LINKS = [
 ];
 
 const LANGUAGE_NAMES = { en: 'English', id: 'Bahasa Indonesia' };
+const themeLabel = (mode) => t('theme_label', { mode });
 const [footerCreditStart, footerCreditEnd] = t('footer_credit', { sources: '\u0000' }).split('\u0000');
 const faviconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#2e3a8c"/><text x="16" y="23" font-size="20" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#dc9a66">$</text></svg>';
 ---
@@ -32,6 +33,18 @@ const faviconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description ?? t('site_description')} />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Set before the CSS paints, so a reader who picked a theme never sees the other one flash.
+      try {
+        const theme = localStorage.getItem('theme');
+
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {}
+    </script>
     {indexable && <link rel="canonical" href={absoluteUrl(locale)} />}
     {indexable && LOCALES.map((alternate) => <link rel="alternate" hreflang={alternate} href={absoluteUrl(alternate)} />)}
     {indexable && <link rel="alternate" hreflang="x-default" href={absoluteUrl('en')} />}
@@ -50,13 +63,34 @@ const faviconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
             <a href={localizeHref(href, locale)} aria-current={section === key ? 'page' : undefined}>{label}</a>
           ))}
         </nav>
-        <nav class="lang-switch" aria-label={t('language_label')}>
-          {LOCALES.map((target) => (
-            target === locale
-              ? <span lang={target} aria-current="true" title={LANGUAGE_NAMES[target]}>{target.toUpperCase()}</span>
-              : <a href={localizeHref(switchPath, target)} lang={target} hreflang={target} title={LANGUAGE_NAMES[target]}>{target.toUpperCase()}</a>
-          ))}
-        </nav>
+        <div class="header-actions">
+          <button
+            class="icon-btn theme-toggle"
+            type="button"
+            aria-label={themeLabel(t('theme_system'))}
+            title={themeLabel(t('theme_system'))}
+            data-label-system={themeLabel(t('theme_system'))}
+            data-label-light={themeLabel(t('theme_light'))}
+            data-label-dark={themeLabel(t('theme_dark'))}
+          >
+            <span class="theme-icon theme-icon-system" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+            </span>
+            <span class="theme-icon theme-icon-light" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            </span>
+            <span class="theme-icon theme-icon-dark" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </span>
+          </button>
+          <nav class="lang-switch" aria-label={t('language_label')}>
+            {LOCALES.map((target) => (
+              target === locale
+                ? <span lang={target} aria-current="true" title={LANGUAGE_NAMES[target]}>{target.toUpperCase()}</span>
+                : <a href={localizeHref(switchPath, target)} lang={target} hreflang={target} title={LANGUAGE_NAMES[target]}>{target.toUpperCase()}</a>
+            ))}
+          </nav>
+        </div>
       </div>
     </header>
     <main class="wrap" id="main">
@@ -69,5 +103,46 @@ const faviconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
         <p><a href="https://github.com/risan/currencies">{t('footer_source_code')}</a></p>
       </div>
     </footer>
+    <script>
+      // Cycles System, Light, Dark. "System" is no stored value and no data-theme, so the CSS media query decides.
+      const MODES = ['system', 'light', 'dark'];
+      const toggle = document.querySelector('.theme-toggle');
+      const root = document.documentElement;
+
+      const currentMode = () => (MODES.includes(root.dataset.theme) ? root.dataset.theme : 'system');
+
+      function showMode() {
+        const label = toggle.getAttribute(`data-label-${currentMode()}`);
+
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
+      }
+
+      function remember(mode) {
+        try {
+          if (mode === 'system') {
+            localStorage.removeItem('theme');
+          } else {
+            localStorage.setItem('theme', mode);
+          }
+        } catch {}
+      }
+
+      toggle.addEventListener('click', () => {
+        const next = MODES[(MODES.indexOf(currentMode()) + 1) % MODES.length];
+
+        if (next === 'system') {
+          delete root.dataset.theme;
+        } else {
+          root.dataset.theme = next;
+        }
+
+        remember(next);
+        showMode();
+        window.dispatchEvent(new Event('themechange'));
+      });
+
+      showMode();
+    </script>
   </body>
 </html>

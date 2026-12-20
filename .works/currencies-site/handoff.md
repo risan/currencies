@@ -15,10 +15,11 @@
 - XAU and XAG: IMF monthly averages from 1992-01, `scrapers/imf.js`; the market feed covers daily values from 2024-03-02.
 - Workers Builds: first automatic build succeeded.
 
-## Next
-- Daily gold and silver before 2024: Yahoo Finance `GC=F` and `SI=F` from 2000-08 (reuse `reksadana-id/scrapers/assets.js`), labeled unofficial. Older daily (LBMA, from 1968) has unclear redistribution rights.
-- Gold and silver before 1992: World Bank Pink Sheet monthly (from 1960, CC BY 4.0) is an xlsx file whose URL changes each month.
+## Done (2026-12-20, 18:48 WIB)
+- XAU and XAG daily history before 2024: Yahoo Finance COMEX futures (`GC=F`, `SI=F`) from 2000-08-30, `scrapers/yahoo.js`, labeled unofficial. `market` spot still wins on 2024-03-02+ and `yahoo` fills 2000-08-30 to 2024-03-01 plus any missing `market` day.
+- XAU and XAG monthly history before 1992: World Bank Pink Sheet monthly averages from 1960-01 (CC BY 4.0), `scrapers/worldbank.js` (resolves the monthly-changing `.xlsx` URL from the commodity-markets page and parses it with Node built-ins only). IMF monthly still wins from 1992-01 onward; World Bank covers 1960-01 to 1991-12.
+- Home page retired currencies: per-row `last <date>` / `terakhir <date>` muted note below the rate with tooltip explaining it is compared against the base currency's latest value.
+- Light/dark/system theme toggle matching `reksadana-id`: no-flash head script, cycling button in header, `localStorage` persistence, and `themechange` event redrawing uPlot charts.
 
-## Other follow-ups
-- Retired currencies on the home page are compared against today's base value, so dates differ; the page says so, but a "last value" note per row would be clearer.
-- Light/dark toggle (reksadana-id has one; this site follows the system theme).
+## Next
+- None from the original handoff list. Older daily gold/silver (LBMA, from 1968) remains skipped due to unclear redistribution rights.

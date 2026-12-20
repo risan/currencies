@@ -74,6 +74,11 @@ const range = (currency) => (currency.start ? `${currency.start.slice(0, 4)} –
               <td class="num">
                 <span class="rate">{formatRate(currency.latest.value, locale)}</span>
                 {!currency.official && <span class="badge badge-unofficial" title={t('unofficial_hint')}>{t('unofficial')}</span>}
+                {currency.kind === 'retired' && currency.latest.date && (
+                  <span class="rate-meta" title={t('retired_rate_hint', { date: formatDate(currency.latest.date, locale) })}>
+                    {t('last_value_on', { date: formatDate(currency.latest.date, locale) })}
+                  </span>
+                )}
               </td>
               <td class="muted" title={currency.start ? `${formatDate(currency.start, locale)} – ${formatDate(currency.end, locale)}` : undefined}>{range(currency)}</td>
             </tr>
