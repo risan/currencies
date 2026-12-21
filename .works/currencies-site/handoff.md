@@ -9,8 +9,8 @@
 The [source audit](source-audit.md) and [186-series coverage table](source-coverage.csv) describe the pre-migration snapshot. The implementation is on `feat/rate-quality`. The production details below refer to the prior release.
 
 ## State
-- Live: https://fx.risanb.com (Worker `currencies`, personal Cloudflare account, `cf` profile `risan`).
-- Repo: https://github.com/risan/currencies (public), branch `main`.
+- Live: https://fx.risanb.com (Worker `fx`, personal Cloudflare account, `cf` profile `risan`).
+- Repo: https://github.com/risan/fx (public), branch `main`.
 - Data: 186 stored series plus USD as the unit base. BIS history reaches 1791. See `data/sources.json` for all eight feeds. Rules: `scripts/merge.js`, README "Updating the Data".
 - Daily update: `.github/workflows/update.yml` at 04:20 and 16:20 UTC. One manual run passed and committed data.
 - Auto-deploy: Workers Builds connected to the repo on 2026-12-20 (build `npm run build`, deploy `npx wrangler deploy`, build token same as reksadana-id, previews off).

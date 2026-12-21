@@ -1,6 +1,6 @@
 # Deployed by Cloudflare Workers Builds from main. The fx.risanb.com custom domain is attached to the Worker once,
 # outside this file, so the build token needs no zone permissions.
-name = "currencies"
+name = "fx"
 compatibility_date = "2026-12-01"
 
 [assets]

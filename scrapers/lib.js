@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 export const DATA_DIR = new URL('../data/', import.meta.url).pathname;
-export const USER_AGENT = 'fx.risanb.com open-data scraper (+https://github.com/risan/currencies)';
+export const USER_AGENT = 'fx.risanb.com open-data scraper (+https://github.com/risan/fx)';
 
 export async function fetchText(url, { headers = {}, attempts = 4 } = {}) {
   let lastError;

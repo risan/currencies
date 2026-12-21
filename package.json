@@ -1,5 +1,5 @@
 {
-  "name": "currencies",
+  "name": "fx",
   "private": true,
   "type": "module",
   "engines": {
