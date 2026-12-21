@@ -1,7 +1,9 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import DetailBasePicker from '../../../components/DetailBasePicker.vue';
 import { currencySlug, hasRatesFile, loadCurrencies, loadSources, readRateRows } from '../../../lib/data.js';
 import { formatDate, formatRate } from '../../../lib/format.js';
+import { currencyIcon } from '../../../lib/icons.js';
 import { LOCALES, DEFAULT_LOCALE, localizeHref, translator } from '../../../lib/i18n.js';
 
 export const getStaticPaths = () =>
@@ -30,7 +32,7 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
 >
   <div class="page-head">
     <p><a href={localizeHref('/', locale)}>← {t('back_to_list')}</a></p>
-    <h1><span class="mono">{currency.code}</span> {currency.name}</h1>
+    <h1 class="currency-heading"><img src={currencyIcon(currency.code)} alt="" width="44" height="44" /><span><span class="mono">{currency.code}</span> {currency.name}</span></h1>
     <dl class="stats">
       <div>
         <dt>{t('latest_value')}</dt>
@@ -56,6 +58,7 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     data-code={currency.code}
     data-locale={locale}
     data-default-base={defaultBase}
+    data-currency-codes={JSON.stringify(currencies.map((candidate) => candidate.code))}
     data-as-of-template={t('as_of', { date: '{date}' })}
     data-pair-template={t('rate_per', { code: '{code}', base: '{base}' })}
     data-empty-template={t('chart_empty', { code: '{code}', base: '{base}' })}
@@ -73,12 +76,14 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     data-observations-template={t('chart_observations', { quote: '{quote}', quoteDate: '{quoteDate}', base: '{base}', baseDate: '{baseDate}', sharedDate: '{sharedDate}' })}
   >
     <div class="toolbar">
-      <label class="field">
-        <span>{t('base_label')}</span>
-        <select id="base">
-          {currencies.map((candidate) => <option value={candidate.code} selected={candidate.code === defaultBase}>{candidate.code} · {candidate.name}</option>)}
-        </select>
-      </label>
+      <DetailBasePicker
+        client:load
+        currencies={currencies.map(({ code, name }) => ({ code, name }))}
+        defaultBase={defaultBase}
+        label={t('base_label')}
+        placeholder={t('search_placeholder')}
+        locale={locale}
+      />
       <div class="field">
         <span id="range-label">{t('range_label')}</span>
         <div class="seg" role="group" aria-labelledby="range-label" id="ranges">
@@ -143,6 +148,19 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
   )}
 </Base>
 
+<style>
+  .currency-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .currency-heading img {
+    flex: 0 0 auto;
+    object-fit: contain;
+  }
+</style>
+
 <script>
   import uPlot from 'uplot';
   import 'uplot/dist/uPlot.min.css';
@@ -155,7 +173,8 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
   const message = document.querySelector('#chart-message');
   const retryButton = document.querySelector('#chart-retry');
   const provenance = document.querySelector('#chart-provenance');
-  const baseSelect = document.querySelector('#base');
+  const availableBases = new Set(JSON.parse(root.dataset.currencyCodes));
+  const baseState = { value: defaultBase };
   const rangeButtons = [...document.querySelectorAll('#ranges button')];
   const seriesCache = new Map();
   const sourceMap = JSON.parse(root.dataset.sourceMap);
@@ -210,7 +229,7 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     const visible = cutoff ? points.filter(({ date }) => date >= cutoff) : points;
     const times = [];
     const values = [];
-    const legs = [code, baseSelect.value];
+    const legs = [code, baseState.value];
     const breaks = legs.flatMap((leg) => seriesBreaks[leg] ?? []).map(secondsOf);
 
     for (const observation of visible) {
@@ -237,7 +256,7 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
         scales: { x: { time: true } },
         series: [
           { value: (_, seconds) => (seconds === null ? '–' : formatDate(new Date(seconds * 1000).toISOString().slice(0, 10), locale)) },
-          { label: `${code}/${baseSelect.value}`, stroke: cssColor('--series'), width: 1.5, points: { show: false }, value: (_, value) => (value === null ? '–' : formatRate(value, locale)) },
+          { label: `${code}/${baseState.value}`, stroke: cssColor('--series'), width: 1.5, points: { show: false }, value: (_, value) => (value === null ? '–' : formatRate(value, locale)) },
         ],
         axes: [axis, { ...axis, size: 94, values: (_, ticks) => ticks.map(axisLabel) }],
       },
@@ -287,7 +306,7 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     return fillTemplate(root.dataset.observationsTemplate, {
       quote: code,
       quoteDate: formatDate(quoteDate, locale),
-      base: baseSelect.value,
+      base: baseState.value,
       baseDate: formatDate(baseDate, locale),
       sharedDate: sharedDate ? formatDate(sharedDate, locale) : '–',
     });
@@ -345,7 +364,7 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
   }
 
   async function update() {
-    const base = baseSelect.value;
+    const base = baseState.value;
 
     for (const button of rangeButtons) {
       button.disabled = true;
@@ -359,13 +378,13 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     try {
       [quote, baseSeries] = await Promise.all([loadSeries(code), loadSeries(base)]);
 
-      if (base !== baseSelect.value) {
+      if (base !== baseState.value) {
         return;
       }
 
       points = crossRates(quote, baseSeries);
     } catch {
-      if (base !== baseSelect.value) {
+      if (base !== baseState.value) {
         return;
       }
 
@@ -404,7 +423,14 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     history.replaceState(null, '', `${location.pathname}${params.size > 0 ? `?${params}` : ''}`);
   }
 
-  baseSelect.addEventListener('change', update);
+  root.addEventListener('basechange', (event) => {
+    const requested = event.detail?.code;
+
+    if (availableBases.has(requested)) {
+      baseState.value = requested;
+      update();
+    }
+  });
   retryButton.addEventListener('click', update);
 
   document.querySelector('#ranges').addEventListener('click', (event) => {
@@ -423,8 +449,8 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
 
   const requestedBase = new URLSearchParams(location.search).get('base');
 
-  if (requestedBase && [...baseSelect.options].some((option) => option.value === requestedBase.toUpperCase())) {
-    baseSelect.value = requestedBase.toUpperCase();
+  if (requestedBase && availableBases.has(requestedBase.toUpperCase())) {
+    baseState.value = requestedBase.toUpperCase();
   }
 
   update();
