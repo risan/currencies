@@ -1,5 +1,7 @@
 import { rename, rmdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import vue from '@astrojs/vue';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 // Astro only writes the root 404 page as 404.html. Cloudflare serves the nearest 404.html up the path, so /id/ needs its own.
@@ -19,7 +21,10 @@ export default defineConfig({
   site: 'https://fx.risanb.com',
   output: 'static',
   build: { concurrency: 1 },
-  integrations: [indonesianNotFoundPage],
+  integrations: [vue(), indonesianNotFoundPage],
+  vite: {
+    plugins: [tailwindcss()],
+  },
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'id'],

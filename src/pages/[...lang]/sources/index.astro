@@ -46,4 +46,18 @@ const sources = loadSources();
     </table>
   </div>
   <p class="muted section">{t('sources_note')}</p>
+  <section class="section">
+    <h2>{locale === 'id' ? 'Ikon mata uang' : 'Currency icons'}</h2>
+    <p>
+      {locale === 'id' ? 'Bendera oleh ' : 'Flags by '}
+      <a href="https://openmoji.org/">OpenMoji</a>
+      {locale === 'id' ? ', melalui ' : ', via '}
+      <a href="https://github.com/risan/country-flag-emoji-json">country-flag-emoji-json</a>
+      {' ('}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>{'). '}
+      {locale === 'id' ? 'Simbol Bitcoin dan Ethereum dari ' : 'Bitcoin and Ethereum symbols from '}
+      <a href="https://github.com/spothq/cryptocurrency-icons">cryptocurrency-icons</a>
+      {' ('}<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>{'). '}
+      <a href="/icons/currencies/ATTRIBUTION.md">{locale === 'id' ? 'Atribusi dan lisensi lengkap' : 'Full attribution and licenses'}</a>.
+    </p>
+  </section>
 </Base>

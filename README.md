@@ -59,7 +59,11 @@ npm run dev      # Local dev server at http://localhost:4321
 npm run build    # Build static site to dist/ and check the Cloudflare limits
 npm run preview  # Preview dist/ locally with Cloudflare Wrangler
 npm test         # Unit tests (node --test)
+npm run lint     # Lint JavaScript, Vue, and Astro source with Oxlint
+npm run format:check # Check formatting with Oxfmt
 ```
+
+The explorer uses Vue 3 and TanStack Table. Tailwind CSS v4 supplies utilities and theme tokens without its preflight reset, so the existing global stylesheet keeps its own base styles. Oxfmt covers tooling config, `package.json`, components under `src/components`, and `src/lib/{icons,search,trend-path,trends}*.js`; `npm run format` applies formatting to that scope.
 
 The site reads `data/` at build time. `npm run build` needs `data/currencies.json`, `data/sources.json`, and `data/rates/*.csv`.
 

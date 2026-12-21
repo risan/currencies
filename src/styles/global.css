@@ -1,3 +1,8 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "..";
+
 /* Tokens: the palette is the one of reksadana-id, indigo and soga brown on unbleached paper. */
 :root {
   --paper: #f3f1ec;
@@ -39,6 +44,38 @@
   --control-h: 32px;
 
   color-scheme: light;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-wash: var(--accent-wash);
+  --color-on-accent: var(--on-accent);
+  --color-soga: var(--soga);
+  --color-soga-wash: var(--soga-wash);
+  --color-warn: var(--warn);
+  --color-warn-wash: var(--warn-wash);
+  --color-series: var(--series);
+  --color-grid: var(--grid);
+
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+
+  --text-xs: var(--fs-xs);
+  --text-sm: var(--fs-sm);
+  --text-base: var(--fs-base);
+  --text-md: var(--fs-md);
+  --text-lg: var(--fs-lg);
+  --text-xl: var(--fs-xl);
+
+  --spacing: 0.25rem;
+  --radius-sm: var(--r);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -183,7 +220,7 @@ pre code {
   padding: 0 var(--s-4);
 }
 
-main {
+main.wrap {
   flex: 1;
   padding-top: var(--s-5);
   padding-bottom: var(--s-6);
