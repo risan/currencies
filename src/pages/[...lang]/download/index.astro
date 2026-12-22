@@ -2,13 +2,14 @@
 import Base from '../../../layouts/Base.astro';
 import { listArchives } from '../../../lib/archives.js';
 import { formatBytes } from '../../../lib/format.js';
-import { localePaths, translator } from '../../../lib/i18n.js';
+import { intlLocale, localePaths, translator } from '../../../lib/i18n.js';
 
 export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'en';
 const t = translator(locale);
 const archives = listArchives();
+const numberFormat = new Intl.NumberFormat(intlLocale(locale));
 ---
 
 <Base title={t('download_title')} description={t('download_lede')} section="download">
@@ -17,18 +18,170 @@ const archives = listArchives();
     <p class="lede">{t('download_lede')}</p>
   </div>
 
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>{t('download_archive')}</th><th>{t('download_contents')}</th><th class="num">{t('download_size')}</th></tr></thead>
+  <div class="table-wrap download-table-wrap">
+    <table class="download-table">
+      <thead>
+        <tr>
+          <th>{t('download_archive')}</th>
+          <th>{t('download_contents')}</th>
+          <th class="num">{t('download_files')}</th>
+          <th class="num">{t('download_size')}</th>
+        </tr>
+      </thead>
       <tbody>
         {archives.map((archive) => (
           <tr>
-            <td><a href={`/download/${archive.name}.zip`}>{archive.name}.zip</a></td>
-            <td>{t('download_contents_text', { count: archive.count, first: archive.first, last: archive.last })}</td>
-            <td class="num">{formatBytes(archive.bytes)}</td>
+            <td>
+              <a
+                class="archive-download"
+                href={`/download/${archive.name}.zip`}
+                download
+                aria-label={`${t('download_title')} ${archive.name}.zip`}
+              >
+                <span class="download-mark" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
+                    <path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2" />
+                  </svg>
+                </span>
+                <span class="archive-name">{archive.name}.zip</span>
+              </a>
+            </td>
+            <td data-label={t('download_contents')}>
+              {t('download_contents_text', { first: archive.first, last: archive.last })}
+            </td>
+            <td class="num" data-label={t('download_files')}>{numberFormat.format(archive.count + 2)}</td>
+            <td class="num" data-label={t('download_size')}>{formatBytes(archive.bytes)}</td>
           </tr>
         ))}
       </tbody>
     </table>
   </div>
 </Base>
+
+<style>
+  .download-table thead {
+    background: var(--panel);
+  }
+
+  .download-table th {
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .download-table th:nth-child(2) {
+    width: 52%;
+  }
+
+  .download-table th:nth-child(n + 3) {
+    text-align: right;
+  }
+
+  .download-table td:nth-child(n + 3) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-download {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 32px;
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .archive-download:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .archive-name {
+    font-family: var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  .download-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r);
+    background: var(--accent-wash);
+    color: var(--accent);
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .archive-download:hover .download-mark {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  @media (max-width: 719px) {
+    .download-table-wrap {
+      overflow: visible;
+      border: 0;
+      background: transparent;
+    }
+
+    .download-table {
+      display: block;
+    }
+
+    .download-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .download-table tbody {
+      display: grid;
+      gap: var(--s-3);
+    }
+
+    .download-table tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-3) var(--s-4);
+      padding: var(--s-4);
+      border: 1px solid var(--rule);
+      border-radius: var(--r);
+      background: var(--surface);
+    }
+
+    .download-table td {
+      display: grid;
+      gap: var(--s-1);
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+
+    .download-table td:first-child,
+    .download-table td:nth-child(2) {
+      grid-column: 1 / -1;
+    }
+
+    .download-table td:nth-child(n + 3) {
+      text-align: left;
+    }
+
+    .download-table td:nth-child(n + 2)::before {
+      color: var(--muted);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      content: attr(data-label);
+    }
+  }
+</style>

@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useVueTable } from '@tanstack/vue-table';
 import CurrencyCombobox from './CurrencyCombobox.vue';
+import GridSelect from './GridSelect.vue';
 import Trend from './Trend.vue';
 import UnofficialStatus from './UnofficialStatus.vue';
 import { formatDate, formatRate } from '../lib/format.js';
@@ -16,6 +17,7 @@ const props = defineProps({
 });
 const t = translator(props.locale);
 const kinds = ['all', 'fiat', 'retired', 'sdr', 'metal', 'crypto'];
+const pageSizeOptions = [10, 25, 50, 100].map((size) => ({ value: String(size), label: String(size) }));
 const query = ref('');
 const baseInput = ref('USD');
 const kind = ref('all');
@@ -110,12 +112,6 @@ function dateHint(currency) {
     : undefined;
 }
 
-function ariaSort(column) {
-  const direction = column.getIsSorted();
-
-  return direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none';
-}
-
 function restoreUrl() {
   restoring = true;
   const params = new URLSearchParams(window.location.search);
@@ -128,7 +124,7 @@ function restoreUrl() {
     ? [{ id: sort, desc: params.get('direction') === 'desc' }]
     : [];
   const size = Number(params.get('size'));
-  const pageSize = [25, 50, 100].includes(size) ? size : 25;
+  const pageSize = [10, 25, 50, 100].includes(size) ? size : 25;
   const page = Number(params.get('page'));
   const pageIndex = Number.isSafeInteger(page) && page > 0 ? page - 1 : 0;
   pagination.value = {
@@ -238,10 +234,35 @@ onUnmounted(() => {
               :key="header.id"
               scope="col"
               :class="`column-${header.column.id}`"
-              :aria-sort="header.column.getCanSort() ? ariaSort(header.column) : undefined"
+              :aria-sort="
+                header.column.getIsSorted()
+                  ? header.column.getIsSorted() === 'asc'
+                    ? 'ascending'
+                    : 'descending'
+                  : undefined
+              "
             >
-              <button v-if="header.column.getCanSort()" type="button" @click="header.column.toggleSorting()">
+              <button
+                v-if="header.column.getCanSort()"
+                class="sort"
+                type="button"
+                @click="header.column.toggleSorting()"
+              >
                 {{ header.column.columnDef.header() }}
+                <span class="sort-indicator" aria-hidden="true">
+                  <svg v-if="!header.column.getIsSorted()" class="sort-pair" viewBox="0 0 14 14" focusable="false">
+                    <path d="m3.5 5 3.5-3 3.5 3M3.5 9l3.5 3 3.5-3" />
+                  </svg>
+                  <svg v-else class="sort-arrow" viewBox="0 0 14 14" focusable="false">
+                    <path
+                      :d="
+                        header.column.getIsSorted() === 'asc'
+                          ? 'M7 11V3M7 3 3.5 6.5M7 3l3.5 3.5'
+                          : 'M7 3v8m0 0 3.5-3.5M7 11 3.5 7.5'
+                      "
+                    />
+                  </svg>
+                </span>
               </button>
               <template v-else>{{ header.column.columnDef.header() }}</template>
             </th>
@@ -251,9 +272,14 @@ onUnmounted(() => {
           <tr v-for="row in rows" :key="row.original.code" :data-code="row.original.code">
             <td class="column-code">
               <a class="currency-identity flex items-center gap-2" :href="currencyHref(row.original.code)">
-                <span class="currency-icon"
-                  ><img :src="currencyIcon(row.original.code)" alt="" width="24" height="24" loading="lazy"
-                /></span>
+                <img
+                  :src="currencyIcon(row.original.code)"
+                  alt=""
+                  width="24"
+                  height="16"
+                  loading="lazy"
+                  class="currency-icon"
+                />
                 <span class="identity-text"
                   ><span class="currency-code mono">{{ row.original.code }}</span
                   ><span class="mobile-name">{{ row.original.name }}</span></span
@@ -308,17 +334,22 @@ onUnmounted(() => {
       <div class="pagination flex flex-wrap items-center justify-between gap-3">
         <p class="page-summary" aria-live="polite">{{ pageSummary }}</p>
         <div class="pagination-controls flex items-center gap-3">
-          <label class="page-size flex items-center gap-2" for="page-size"
-            >{{ t('rows_per_page') }}
-            <select
-              id="page-size"
-              :value="pagination.pageSize"
-              @change="table.setPageSize(Number($event.target.value))"
-            >
-              <option v-for="size in [25, 50, 100]" :key="size" :value="size">{{ size }}</option>
-            </select>
-          </label>
+          <GridSelect
+            id="page-size"
+            :label="t('rows_per_page')"
+            :options="pageSizeOptions"
+            :model-value="String(pagination.pageSize)"
+            @update:model-value="table.setPageSize(Number($event))"
+          />
           <nav class="page-nav flex items-center gap-2" :aria-label="t('pagination_label')">
+            <button
+              type="button"
+              :disabled="!table.getCanPreviousPage()"
+              :aria-label="t('first_page')"
+              @click="table.firstPage()"
+            >
+              «
+            </button>
             <button
               type="button"
               :disabled="!table.getCanPreviousPage()"
@@ -335,6 +366,14 @@ onUnmounted(() => {
               @click="table.nextPage()"
             >
               ›
+            </button>
+            <button
+              type="button"
+              :disabled="!table.getCanNextPage()"
+              :aria-label="t('last_page')"
+              @click="table.lastPage()"
+            >
+              »
             </button>
           </nav>
         </div>
@@ -397,6 +436,61 @@ onUnmounted(() => {
   background: var(--panel);
   font-size: 11px;
   font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+}
+
+.currency-grid .sort {
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+
+.currency-grid .sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sort-indicator {
+  display: inline-flex;
+  min-width: 12px;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--muted) 65%, var(--rule-strong));
+}
+
+.sort-indicator svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sort-indicator .sort-pair {
+  stroke-width: 1;
+}
+
+.currency-grid th[aria-sort] .sort,
+.currency-grid .sort:hover {
+  color: var(--ink);
+}
+
+.currency-grid th[aria-sort] .sort-indicator {
+  color: var(--accent);
 }
 .currency-grid td {
   height: 38px;
@@ -447,22 +541,11 @@ onUnmounted(() => {
   color: var(--ink);
 }
 .currency-icon {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--rule);
-  border-radius: 50%;
-  background: var(--paper);
-  overflow: hidden;
-}
-.currency-icon img {
   display: block;
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
-  object-fit: cover;
+  object-fit: contain;
 }
 .currency-code {
   font-size: 13px;
@@ -499,35 +582,50 @@ onUnmounted(() => {
   font-weight: 500;
 }
 .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   padding: 10px 12px;
   border-top: 1px solid var(--rule);
   color: var(--muted);
   font-size: 11px;
 }
-.page-size select {
-  height: 28px;
-  padding: 0 6px;
-  font-size: 11px;
+
+.page-summary {
+  margin: 0 auto 0 0;
 }
+
+.pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .page-nav button {
-  width: 28px;
+  width: 32px;
   height: 28px;
   border: 1px solid var(--rule);
   border-radius: 4px;
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
 }
+
 .page-nav button:hover:enabled {
   border-color: var(--accent);
   color: var(--accent);
 }
+
 .page-nav button:disabled {
   opacity: 0.35;
   cursor: default;
 }
+
 .page-number {
   min-width: 57px;
   text-align: center;
@@ -637,10 +735,6 @@ onUnmounted(() => {
     max-width: 100%;
   }
   .currency-icon {
-    width: 21px;
-    height: 21px;
-  }
-  .currency-icon img {
     width: 20px;
     height: 20px;
   }
@@ -677,10 +771,25 @@ onUnmounted(() => {
   }
   .pagination-controls {
     margin-left: auto;
-    gap: 10px;
+    gap: 8px;
   }
-  .page-size {
-    font-size: 10px;
+  .page-nav {
+    gap: 4px;
+  }
+  .page-nav button {
+    width: 28px;
+  }
+  .page-number {
+    min-width: 46px;
+  }
+}
+@media (max-width: 400px) {
+  .page-summary {
+    flex-basis: 100%;
+  }
+  .pagination-controls {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

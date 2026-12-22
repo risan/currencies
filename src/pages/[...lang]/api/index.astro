@@ -1,5 +1,7 @@
 ---
+import { Code } from 'astro:components';
 import Base from '../../../layouts/Base.astro';
+import { listArchives } from '../../../lib/archives.js';
 import { localePaths, translator } from '../../../lib/i18n.js';
 
 export const getStaticPaths = () => localePaths();
@@ -12,13 +14,20 @@ const ENDPOINTS = [
   ['/api/sources.json', 'api_sources'],
   ['/api/rates/<CODE>.json', 'api_rates'],
   ['/csv/rates/<CODE>.csv', 'api_csv'],
-  ['/download/rates.zip', 'api_zip'],
+  ...listArchives().map((archive) => [`/download/${archive.name}.zip`, 'api_zip']),
 ];
 
-const EXAMPLE = `const [jpy, eur] = await Promise.all(
-  ['JPY', 'EUR'].map((code) => fetch(\`https://fx.risanb.com/api/rates/\${code}.json\`).then((response) => response.json())),
-);
+const CONVENTION_KEYS = ['api_conv_base', 'api_conv_cross', 'api_conv_dates', 'api_conv_source'];
+const CODE_THEMES = { light: 'github-light', dark: 'github-dark' };
 
+const EXAMPLE = `const loadRates = async (code) => {
+  const url = new URL('/api/rates/' + code + '.json', 'https://fx.risanb.com');
+  const response = await fetch(url);
+
+  return response.json();
+};
+
+const [jpy, eur] = await Promise.all(['JPY', 'EUR'].map(loadRates));
 const euros = new Map(eur.rows.map(([date, value]) => [date, value]));
 const shared = jpy.rows.findLast(([date]) => euros.has(date));
 
@@ -26,6 +35,20 @@ if (shared) {
   const [date, yen] = shared;
   console.log(date, yen / euros.get(date));
 }`;
+
+const JSON_EXAMPLE = JSON.stringify(
+  {
+    code: 'GBP',
+    base: 'USD',
+    sources: ['bis-monthly', 'bis-daily', 'ecb'],
+    rows: [
+      ['1791-01-01', 0.220151, 0],
+      ['1953-08-10', 0.359066, 1],
+    ],
+  },
+  null,
+  2,
+);
 ---
 
 <Base title={t('api_title')} description={t('api_lede')} section="api">
@@ -34,34 +57,154 @@ if (shared) {
     <p class="lede">{t('api_lede')}</p>
   </div>
 
-  <section class="section">
-    <h2>{t('api_endpoints')}</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>{t('api_endpoint')}</th><th>{t('api_description')}</th></tr></thead>
+  <section class="section api-section" aria-labelledby="api-endpoints-title">
+    <h2 id="api-endpoints-title">{t('api_endpoints')}</h2>
+    <div class="table-wrap api-table-wrap">
+      <table class="api-endpoint-table">
+        <thead>
+          <tr>
+            <th>{t('api_endpoint')}</th>
+            <th>{t('api_description')}</th>
+          </tr>
+        </thead>
         <tbody>
-          {ENDPOINTS.map(([path, key]) => <tr><td><code>GET {path}</code></td><td>{t(key)}</td></tr>)}
+          {ENDPOINTS.map(([path, key]) => (
+            <tr>
+              <td><code>GET {path}</code></td>
+              <td>{t(key)}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
   </section>
 
-  <section class="section">
-    <h2>{t('api_conventions')}</h2>
-    <ul>
-      {['api_conv_base', 'api_conv_cross', 'api_conv_dates', 'api_conv_source'].map((key) => <li>{t(key)}</li>)}
+  <section class="section api-section" aria-labelledby="api-conventions-title">
+    <h2 id="api-conventions-title">{t('api_conventions')}</h2>
+    <ul class="api-conventions">
+      {CONVENTION_KEYS.map((key) => (
+        <li>{t(key)}</li>
+      ))}
     </ul>
   </section>
 
-  <section class="section">
-    <h2>{t('api_example')}</h2>
+  <section class="section api-section" aria-labelledby="api-example-title">
+    <h2 id="api-example-title">{t('api_example')}</h2>
     <p class="muted">{t('api_cross_example')}</p>
-    <pre><code>{EXAMPLE}</code></pre>
-    <pre><code>{`{
-  "code": "GBP",
-  "base": "USD",
-  "sources": ["bis-monthly", "bis-daily", "ecb"],
-  "rows": [["1791-01-01", 0.220151, 0], ["1953-08-10", 0.359066, 1]]
-}`}</code></pre>
+    <div class="api-example-grid">
+      <article class="api-code-card">
+        <h3>JavaScript</h3>
+        <Code code={EXAMPLE} lang="js" themes={CODE_THEMES} class="api-code" wrap />
+      </article>
+      <article class="api-code-card">
+        <h3>JSON</h3>
+        <Code code={JSON_EXAMPLE} lang="json" themes={CODE_THEMES} class="api-code" wrap />
+      </article>
+    </div>
   </section>
 </Base>
+
+<style>
+  .api-section {
+    gap: var(--s-3);
+  }
+
+  .api-table-wrap {
+    margin: 0;
+  }
+
+  .api-endpoint-table thead {
+    background: var(--panel);
+  }
+
+  .api-endpoint-table th {
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .api-endpoint-table th:first-child {
+    width: 1%;
+  }
+
+  .api-endpoint-table td:first-child {
+    white-space: nowrap;
+  }
+
+  .api-endpoint-table td:first-child code {
+    overflow-wrap: anywhere;
+  }
+
+  .api-conventions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .api-conventions li {
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--rule);
+    border-inline-start: 3px solid var(--accent);
+    border-radius: var(--r);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .api-example-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+
+  .api-code-card {
+    min-width: 0;
+    padding: var(--s-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    background: var(--surface);
+  }
+
+  .api-code-card h3 {
+    margin: 0 0 var(--s-2);
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  :global(.api-code) {
+    margin: 0;
+    padding: var(--s-3);
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    background-color: var(--panel) !important;
+    color: var(--ink) !important;
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    line-height: 1.6;
+  }
+
+  :global([data-theme='dark'] .api-code span[style*='--shiki-dark']) {
+    color: var(--shiki-dark) !important;
+  }
+
+  .api-code-card :global(.api-code code) {
+    font-family: var(--mono);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light']) .api-code span[style*='--shiki-dark']) {
+      color: var(--shiki-dark) !important;
+    }
+  }
+
+  @media (max-width: 719px) {
+    .api-conventions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
