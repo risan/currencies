@@ -103,6 +103,16 @@ The site is a set of static assets served by a Cloudflare Worker with no script 
 
 `scripts/check-dist.js` runs after the build and fails it when `dist/` has more than 19,000 files, a file over 24 MiB, or no `404.html` / `id/404.html` (Cloudflare's free plan allows 20,000 files of up to 25 MiB). `public/_headers` sets open CORS on `/api/*`, `/csv/*`, and `/download/*`.
 
+## Error reports
+
+Errors in the browser go to [Ooops!](https://github.com/risan/ooops), the site owner's own error tracker at `errors.risanb.com`. This happens only on `fx.risanb.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.
+
+A report holds the error and its stack, the page address without the part after `?` or `#`, the browser, the screen and window size, and up to 15 recent steps: pages opened, the kind of control clicked, and failed requests. Quoted text, links, email addresses and numbers are removed from error messages, because they can hold what a visitor typed.
+
+The build makes source maps, so that a report shows the original file and line. A build of `main` in Workers Builds uploads them with the build secret `OOOPS_UPLOAD_TOKEN`, which only production builds may have. Every build then deletes the maps from `dist/`, because they are not public.
+
+Do not edit `src/vendor/ooops`: a test compares it with its `manifest.json`. To update it, run `npm run export:app -- <this folder>/src/vendor/ooops` in a clean checkout of Ooops!.
+
 ## Sources & Credits
 
 Access does not confer a blanket licence. Each ZIP includes the source registry. Retain attribution and follow the linked provider terms.

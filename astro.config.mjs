@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import vue from '@astrojs/vue';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { publishMaps } from './src/vendor/ooops/upload-maps.mjs';
 
 // Astro only writes the root 404 page as 404.html. Cloudflare serves the nearest 404.html up the path, so /id/ needs its own.
 const indonesianNotFoundPage = {
@@ -17,12 +18,21 @@ const indonesianNotFoundPage = {
   },
 };
 
+// Only `main` in Workers Builds uploads the source maps. Every build deletes them, because they are not public.
+const sourceMaps = {
+  name: 'source-maps',
+  hooks: {
+    'astro:build:done': ({ dir }) => publishMaps(fileURLToPath(dir)),
+  },
+};
+
 export default defineConfig({
   site: 'https://fx.risanb.com',
   output: 'static',
   build: { concurrency: 1 },
-  integrations: [vue(), indonesianNotFoundPage],
+  integrations: [vue({ appEntrypoint: '/src/lib/vue-app.js' }), indonesianNotFoundPage, sourceMaps],
   vite: {
+    environments: { client: { build: { sourcemap: 'hidden' } } },
     plugins: [tailwindcss()],
   },
   i18n: {

@@ -6,6 +6,7 @@ import mainFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-gro
 import { loadCurrencies } from '../lib/data.js';
 import { formatDate } from '../lib/format.js';
 import { LOCALES, localizeHref, translator, unlocalizedPath } from '../lib/i18n.js';
+import { buildRelease } from '../vendor/ooops/upload-maps.mjs';
 
 const { title, description, section, indexable = true, alternatePath } = Astro.props;
 
@@ -32,7 +33,7 @@ const dataDate = loadCurrencies().map((currency) => currency.end).filter(Boolean
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-release={buildRelease()}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -49,6 +50,9 @@ const dataDate = loadCurrencies().map((currency) => currency.end).filter(Boolean
           document.documentElement.dataset.theme = theme;
         }
       } catch {}
+    </script>
+    <script>
+      import '../lib/errors.js';
     </script>
     {indexable && <link rel="canonical" href={absoluteUrl(locale)} />}
     {indexable && LOCALES.map((alternate) => <link rel="alternate" hreflang={alternate} href={absoluteUrl(alternate)} />)}
