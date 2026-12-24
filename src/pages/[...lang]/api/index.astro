@@ -53,7 +53,7 @@ const JSON_EXAMPLE = JSON.stringify(
   <h1 class="page-title">{m.api_title()}</h1>
   <p class="lede">{m.api_lede()}</p>
 
-  <h2>{m.api_endpoints()}</h2>
+  <h2 id="api-endpoints-title">{m.api_endpoints()}</h2>
   <div class="table-scroll">
     <table class="tbl">
       <thead>
@@ -73,12 +73,12 @@ const JSON_EXAMPLE = JSON.stringify(
     </table>
   </div>
 
-  <h2>{m.api_conventions()}</h2>
+  <h2 id="api-conventions-title">{m.api_conventions()}</h2>
   <ul class="conventions">
     {CONVENTIONS.map((text) => <li>{text}</li>)}
   </ul>
 
-  <h2>{m.api_example()}</h2>
+  <h2 id="api-example-title">{m.api_example()}</h2>
   <p class="muted">{m.api_cross_example()}</p>
   <Code code={EXAMPLE} lang="js" themes={CODE_THEMES} class="api-code" wrap />
   <p class="muted">GET /api/rates/GBP.json</p>

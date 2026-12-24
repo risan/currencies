@@ -266,7 +266,11 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
         </tbody>
       </table>
     </div>
-    <GridPager :table="table" :count="fill(labels.rowsShown, { count: filtered.length })" :labels="labels" />
+    <GridPager
+      :table="table"
+      :count="filtered.length === 1 ? labels.rowsShownOne : fill(labels.rowsShown, { count: filtered.length })"
+      :labels="labels"
+    />
     <p class="muted small">
       {{ labels.rateNote }} <UnofficialStatus legend /> {{ labels.unofficial }}: {{ labels.unofficialHint }}
     </p>

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createCurrencySearch } from './search.js';
 
@@ -44,4 +45,26 @@ test('empty searches preserve order without mutating the collection', () => {
 test('diacritics and punctuation do not prevent full text matching', () => {
   const accented = [{ code: 'ABC', name: 'São Tomé Dobra', kind: 'fiat' }];
   assert.deepEqual(searchCurrencies(accented, 'sao-tome'), accented);
+});
+
+test('among all currencies, the one that is meant comes first', () => {
+  // The file has the rates against USD, so the site adds USD itself.
+  const list = [currencies[0], ...JSON.parse(readFileSync('data/currencies.json', 'utf8'))];
+  const first = (query) => searchCurrencies(list, query)[0]?.code;
+  const queries = {
+    'dollar USD': 'USD',
+    'USD dollar': 'USD',
+    'pound GBP': 'GBP',
+    'won KRW': 'KRW',
+    eruo: 'EUR',
+    glod: 'XAU',
+    bhat: 'THB',
+    ＵＳＤ: 'USD',
+    euro: 'EUR',
+    rupiah: 'IDR',
+    'swiss franc': 'CHF',
+    'japanese yne': 'JPY',
+  };
+
+  assert.deepEqual(Object.fromEntries(Object.keys(queries).map((query) => [query, first(query)])), queries);
 });

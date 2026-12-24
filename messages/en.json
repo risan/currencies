@@ -126,6 +126,7 @@
   "clear_base": "Back to {code}",
   "search_base": "Search currencies",
   "rows_shown": "{count} currencies",
+  "rows_shown_one": "1 currency",
   "page_size": "Rows per page",
   "prev_page": "Previous page",
   "no_matches": "No matching currencies.",

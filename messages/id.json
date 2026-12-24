@@ -126,6 +126,7 @@
   "clear_base": "Kembali ke {code}",
   "search_base": "Cari mata uang",
   "rows_shown": "{count} mata uang",
+  "rows_shown_one": "1 mata uang",
   "page_size": "Baris per halaman",
   "prev_page": "Halaman sebelumnya",
   "no_matches": "Tidak ada mata uang yang cocok.",
