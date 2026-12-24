@@ -2,22 +2,20 @@
 import { Code } from 'astro:components';
 import Base from '../../../layouts/Base.astro';
 import { listArchives } from '../../../lib/archives.js';
-import { localePaths, translator } from '../../../lib/i18n.js';
+import { localePaths } from '../../../lib/i18n.js';
+import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
-const locale = Astro.currentLocale ?? 'en';
-const t = translator(locale);
-
 const ENDPOINTS = [
-  ['/api/currencies.json', 'api_currencies'],
-  ['/api/sources.json', 'api_sources'],
-  ['/api/rates/<CODE>.json', 'api_rates'],
-  ['/csv/rates/<CODE>.csv', 'api_csv'],
-  ...listArchives().map((archive) => [`/download/${archive.name}.zip`, 'api_zip']),
+  ['/api/currencies.json', m.api_currencies()],
+  ['/api/sources.json', m.api_sources()],
+  ['/api/rates/<CODE>.json', m.api_rates()],
+  ['/csv/rates/<CODE>.csv', m.api_csv()],
+  ...listArchives().map((archive) => [`/download/${archive.name}.zip`, m.api_zip()]),
 ];
 
-const CONVENTION_KEYS = ['api_conv_base', 'api_conv_cross', 'api_conv_dates', 'api_conv_source'];
+const CONVENTIONS = [m.api_conv_base(), m.api_conv_cross(), m.api_conv_dates(), m.api_conv_source()];
 const CODE_THEMES = { light: 'github-light', dark: 'github-dark' };
 
 const EXAMPLE = `const loadRates = async (code) => {
@@ -51,160 +49,79 @@ const JSON_EXAMPLE = JSON.stringify(
 );
 ---
 
-<Base title={t('api_title')} description={t('api_lede')} section="api">
-  <div class="page-head">
-    <h1>{t('api_title')}</h1>
-    <p class="lede">{t('api_lede')}</p>
+<Base title={m.api_title()} description={m.api_lede()} section="api">
+  <h1 class="page-title">{m.api_title()}</h1>
+  <p class="lede">{m.api_lede()}</p>
+
+  <h2>{m.api_endpoints()}</h2>
+  <div class="table-scroll">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th scope="col">{m.api_endpoint()}</th>
+          <th scope="col">{m.api_description()}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ENDPOINTS.map(([path, text]) => (
+          <tr>
+            <td class="mono nowrap"><code>GET {path}</code></td>
+            <td>{text}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   </div>
 
-  <section class="section api-section" aria-labelledby="api-endpoints-title">
-    <h2 id="api-endpoints-title">{t('api_endpoints')}</h2>
-    <div class="table-wrap api-table-wrap">
-      <table class="api-endpoint-table">
-        <thead>
-          <tr>
-            <th>{t('api_endpoint')}</th>
-            <th>{t('api_description')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ENDPOINTS.map(([path, key]) => (
-            <tr>
-              <td><code>GET {path}</code></td>
-              <td>{t(key)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <h2>{m.api_conventions()}</h2>
+  <ul class="conventions">
+    {CONVENTIONS.map((text) => <li>{text}</li>)}
+  </ul>
 
-  <section class="section api-section" aria-labelledby="api-conventions-title">
-    <h2 id="api-conventions-title">{t('api_conventions')}</h2>
-    <ul class="api-conventions">
-      {CONVENTION_KEYS.map((key) => (
-        <li>{t(key)}</li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="section api-section" aria-labelledby="api-example-title">
-    <h2 id="api-example-title">{t('api_example')}</h2>
-    <p class="muted">{t('api_cross_example')}</p>
-    <div class="api-example-grid">
-      <article class="api-code-card">
-        <h3>JavaScript</h3>
-        <Code code={EXAMPLE} lang="js" themes={CODE_THEMES} class="api-code" wrap />
-      </article>
-      <article class="api-code-card">
-        <h3>JSON</h3>
-        <Code code={JSON_EXAMPLE} lang="json" themes={CODE_THEMES} class="api-code" wrap />
-      </article>
-    </div>
-  </section>
+  <h2>{m.api_example()}</h2>
+  <p class="muted">{m.api_cross_example()}</p>
+  <Code code={EXAMPLE} lang="js" themes={CODE_THEMES} class="api-code" wrap />
+  <p class="muted">GET /api/rates/GBP.json</p>
+  <Code code={JSON_EXAMPLE} lang="json" themes={CODE_THEMES} class="api-code" wrap />
 </Base>
 
 <style>
-  .api-section {
-    gap: var(--s-3);
+  h2 {
+    margin: var(--s-6) 0 var(--s-3);
   }
 
-  .api-table-wrap {
-    margin: 0;
-  }
-
-  .api-endpoint-table thead {
-    background: var(--panel);
-  }
-
-  .api-endpoint-table th {
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .api-endpoint-table th:first-child {
-    width: 1%;
-  }
-
-  .api-endpoint-table td:first-child {
+  .nowrap {
     white-space: nowrap;
   }
 
-  .api-endpoint-table td:first-child code {
-    overflow-wrap: anywhere;
-  }
-
-  .api-conventions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-3);
+  .conventions {
+    max-width: 90ch;
     margin: 0;
-    padding: 0;
-    list-style: none;
+    padding-left: var(--s-5);
+    color: var(--ink-2);
   }
 
-  .api-conventions li {
-    padding: var(--s-3) var(--s-4);
-    border: 1px solid var(--rule);
-    border-inline-start: 3px solid var(--accent);
-    border-radius: var(--r);
-    background: var(--surface);
-    color: var(--ink);
-  }
-
-  .api-example-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-3);
-  }
-
-  .api-code-card {
-    min-width: 0;
-    padding: var(--s-3);
-    border: 1px solid var(--rule);
-    border-radius: var(--r);
-    background: var(--surface);
-  }
-
-  .api-code-card h3 {
-    margin: 0 0 var(--s-2);
-    color: var(--muted);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+  .conventions li + li {
+    margin-top: var(--s-2);
   }
 
   :global(.api-code) {
-    margin: 0;
-    padding: var(--s-3);
-    overflow-x: auto;
+    margin: var(--s-3) 0 var(--s-5);
+    padding: var(--s-4);
     border: 1px solid var(--rule);
-    border-radius: var(--r);
-    background-color: var(--panel) !important;
-    color: var(--ink) !important;
+    border-radius: var(--r-1);
+    background-color: var(--surface) !important;
     font-family: var(--mono);
-    font-size: var(--fs-xs);
-    line-height: 1.6;
+    font-size: var(--fs-sm);
   }
 
   :global([data-theme='dark'] .api-code span[style*='--shiki-dark']) {
     color: var(--shiki-dark) !important;
   }
 
-  .api-code-card :global(.api-code code) {
-    font-family: var(--mono);
-  }
-
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light']) .api-code span[style*='--shiki-dark']) {
       color: var(--shiki-dark) !important;
-    }
-  }
-
-  @media (max-width: 719px) {
-    .api-conventions {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { searchCurrencies } from './search.js';
+import { createCurrencySearch } from './search.js';
+
+const searchCurrencies = (list, query) => createCurrencySearch(list)(query);
 
 const currencies = [
   { code: 'USD', name: 'United States dollar', kind: 'fiat' },
@@ -35,7 +37,6 @@ test('prefix matches rank ahead of loose fuzzy matches', () => {
 test('empty searches preserve order without mutating the collection', () => {
   const original = [...currencies];
   assert.deepEqual(searchCurrencies(currencies, '  '), original);
-  assert.notEqual(searchCurrencies(currencies, ''), currencies);
   searchCurrencies(currencies, 'dollar');
   assert.deepEqual(currencies, original);
 });

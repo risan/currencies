@@ -1,23 +1,66 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Explorer from '../../components/Explorer.vue';
+import '../../styles/grid.css';
 import { loadCurrencies } from '../../lib/data.js';
 import { buildTrends } from '../../lib/trends.js';
-import { localePaths, translator } from '../../lib/i18n.js';
+import { localePaths, localizeHref } from '../../lib/i18n.js';
+import { KIND_TONES, kindLabels } from '../../lib/labels.js';
+import * as m from '../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'en';
-const t = translator(locale);
 const currencies = loadCurrencies();
 const trends = buildTrends(currencies);
 const listed = currencies.map(({ code, name, kind, start, end, latest, official }) => ({ code, name, kind, start, end, latest, official })).sort((a, b) => a.code.localeCompare(b.code));
+
+const labels = {
+  locale,
+  hrefBase: localizeHref('/currency/', locale),
+  search: m.search_label(),
+  placeholder: m.search_placeholder(),
+  clearSearch: m.clear_search(),
+  base: m.base_label(),
+  searchBase: m.search_base(),
+  clearBase: m.clear_base({ code: 'USD' }),
+  kind: m.kind_label(),
+  all: m.kind_all(),
+  kinds: kindLabels(),
+  kindTones: KIND_TONES,
+  columns: {
+    code: m.col_code(),
+    name: m.col_name(),
+    rate: m.col_rate_per({ base: '{base}' }),
+    trend: m.col_trend(),
+    date: m.col_as_of(),
+    kind: m.col_kind(),
+    range: m.col_range(),
+  },
+  caption: m.grid_caption({ base: '{base}' }),
+  asOf: m.as_of({ date: '{date}' }),
+  lastValueOn: m.last_value_on({ date: '{date}' }),
+  retiredHint: m.retired_rate_hint({ date: '{date}' }),
+  trend: m.trend_label({ code: '{code}', base: '{base}', change: '{change}', start: '{start}', end: '{end}' }),
+  trendUnavailable: m.trend_unavailable(),
+  unofficial: m.unofficial(),
+  unofficialHint: m.unofficial_hint(),
+  rateNote: m.rate_note(),
+  empty: m.no_matches(),
+  reset: m.reset_filters(),
+  rowsShown: m.rows_shown({ count: '{count}' }),
+  pageSize: m.page_size(),
+  first: m.first_page(),
+  prev: m.prev_page(),
+  next: m.next_page(),
+  last: m.last_page(),
+};
 ---
 
-<Base title={undefined} description={t('site_description')} section="currencies">
-  <div class="page-head">
-    <h1>{t('home_title')}</h1>
-    <p class="lede">{t('home_lede')}</p>
+<Base section="currencies">
+  <div class="intro grid-intro">
+    <h1 class="page-title">{m.home_title()}</h1>
+    <p class="lede">{m.home_lede()}</p>
   </div>
-  <Explorer client:load currencies={listed} trends={trends} locale={locale} />
+  <Explorer client:load currencies={listed} trends={trends} labels={labels} />
 </Base>

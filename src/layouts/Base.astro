@@ -5,31 +5,43 @@ import '../styles/global.css';
 import mainFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 import { loadCurrencies } from '../lib/data.js';
 import { formatDate } from '../lib/format.js';
-import { LOCALES, localizeHref, translator, unlocalizedPath } from '../lib/i18n.js';
+import { LOCALES, localizeHref, unlocalizedPath } from '../lib/i18n.js';
+import { icon } from '../lib/icons.js';
+import * as m from '../paraglide/messages.js';
 import { buildRelease } from '../vendor/ooops/upload-maps.mjs';
 
-const { title, description, section, indexable = true, missing = false, alternatePath } = Astro.props;
+const { title, description = m.site_description(), section, indexable = true, missing = false, alternatePath } = Astro.props;
 
 const locale = Astro.currentLocale ?? 'en';
-const t = translator(locale);
 const pagePath = unlocalizedPath(Astro.url.pathname);
 const switchPath = alternatePath ?? pagePath;
 const absoluteUrl = (targetLocale) => new URL(localizeHref(pagePath, targetLocale), Astro.site).href;
 
 const NAV_LINKS = [
-  ['currencies', '/', t('nav_currencies')],
-  ['download', '/download/', t('nav_download')],
-  ['api', '/api/', t('nav_api')],
-  ['sources', '/sources/', t('nav_sources')],
+  ['currencies', '/', m.nav_currencies()],
+  ['download', '/download/', m.nav_download()],
+  ['api', '/api/', m.nav_api()],
+  ['sources', '/sources/', m.nav_sources()],
 ];
 
 const LANGUAGE_NAMES = { en: 'English', id: 'Bahasa Indonesia' };
-const themeLabel = (mode) => t('theme_label', { mode });
-const [footerCreditStart, footerCreditEnd] = t('footer_credit', { sources: '\u0000' }).split('\u0000');
+
+const CREDITS = [
+  ['BIS', 'https://data.bis.org/topics/XRU'],
+  ['ECB', 'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html'],
+  ['IMF', 'https://www.imf.org/external/np/fin/data/param_rms_mth.aspx'],
+  ['World Bank', 'https://www.worldbank.org/en/research/commodity-markets'],
+  ['Coin Metrics', 'https://coinmetrics.io/community-network-data/'],
+  ['Frankfurter', 'https://frankfurter.dev/'],
+];
+
+// Four ellipses around a point: the kawung motif, drawn on a 24 x 24 grid.
 const KAWUNG_SHAPES = '<ellipse cx="12" cy="6.5" rx="3.6" ry="5"/><ellipse cx="12" cy="17.5" rx="3.6" ry="5"/><ellipse cx="6.5" cy="12" rx="5" ry="3.6"/><ellipse cx="17.5" cy="12" rx="5" ry="3.6"/>';
 const logoMark = `<svg class="logo-mark" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${KAWUNG_SHAPES}<circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>`;
 const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#2e3a8c"/><g transform="translate(4 4)" fill="none" stroke="#dc9a66" stroke-width="1.7">${KAWUNG_SHAPES}<circle cx="12" cy="12" r="1.4" fill="#dc9a66" stroke="none"/></g></svg>`;
+
 const dataDate = loadCurrencies().map((currency) => currency.end).filter(Boolean).sort().at(-1) ?? null;
+const themeLabel = (mode) => m.theme_label({ mode });
 ---
 
 <!doctype html>
@@ -37,7 +49,7 @@ const dataDate = loadCurrencies().map((currency) => currency.end).filter(Boolean
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content={description ?? t('site_description')} />
+    <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)" />
@@ -60,7 +72,7 @@ const dataDate = loadCurrencies().map((currency) => currency.end).filter(Boolean
     {!indexable && <meta name="robots" content="noindex" />}
     <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(faviconSvg)}`} />
     <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
-    <title>{title === undefined ? t('site_name') : `${title} · ${t('site_name')}`}</title>
+    <title>{title === undefined ? m.site_name() : `${title} · ${m.site_name()}`}</title>
     {
       // Not `defer`: the scripts of the page would then wait for it.
       import.meta.env.PROD && (
@@ -76,37 +88,31 @@ const dataDate = loadCurrencies().map((currency) => currency.end).filter(Boolean
     }
   </head>
   <body>
-    <a class="skip-link" href="#main">{t('skip_to_content')}</a>
+    <a class="skip-link" href="#main">{m.skip_to_content()}</a>
     <header class="site-header">
       <div class="wrap">
-        <a class="wordmark" href={localizeHref('/', locale)}><Fragment set:html={logoMark} />FX<span>{t('site_name')}</span></a>
-        <nav class="site-nav" aria-label={t('nav_main')}>
+        <a class="wordmark" href={localizeHref('/', locale)}><Fragment set:html={logoMark} />FX<span>{m.site_name()}</span></a>
+        <nav class="site-nav" aria-label={m.nav_main()}>
           {NAV_LINKS.map(([key, href, label]) => (
             <a href={localizeHref(href, locale)} aria-current={section === key ? 'page' : undefined}>{label}</a>
           ))}
         </nav>
         <div class="header-actions">
-          <span class="site-freshness">{t('freshness', { date: formatDate(dataDate, locale) })}</span>
+          <span class="site-freshness">{m.freshness({ date: formatDate(dataDate, locale) })}</span>
           <button
             class="icon-btn theme-toggle"
             type="button"
-            aria-label={themeLabel(t('theme_system'))}
-            title={themeLabel(t('theme_system'))}
-            data-label-system={themeLabel(t('theme_system'))}
-            data-label-light={themeLabel(t('theme_light'))}
-            data-label-dark={themeLabel(t('theme_dark'))}
+            aria-label={themeLabel(m.theme_system())}
+            title={themeLabel(m.theme_system())}
+            data-label-system={themeLabel(m.theme_system())}
+            data-label-light={themeLabel(m.theme_light())}
+            data-label-dark={themeLabel(m.theme_dark())}
           >
-            <span class="theme-icon theme-icon-system" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
-            </span>
-            <span class="theme-icon theme-icon-light" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-            </span>
-            <span class="theme-icon theme-icon-dark" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            </span>
+            <span class="theme-icon theme-icon-system" set:html={icon('monitor', { size: 16 })} />
+            <span class="theme-icon theme-icon-light" set:html={icon('sun', { size: 16 })} />
+            <span class="theme-icon theme-icon-dark" set:html={icon('moon', { size: 16 })} />
           </button>
-          <nav class="seg lang-switch" aria-label={t('language_label')}>
+          <nav class="seg lang-switch" aria-label={m.language_label()}>
             {LOCALES.map((target) => (
               <a
                 href={target === locale ? undefined : localizeHref(switchPath, target)}
@@ -125,18 +131,30 @@ const dataDate = loadCurrencies().map((currency) => currency.end).filter(Boolean
     </main>
     <footer class="site-footer">
       <div class="wrap footer-body">
-        <p>{footerCreditStart}<a href={localizeHref('/sources/', locale)}>{t('footer_sources_link')}</a>{footerCreditEnd} {t('footer_disclaimer')}</p>
-        <p>{t('footer_market_note')}</p>
-        <p><a href="https://github.com/risan/fx">{t('footer_source_code')}</a></p>
+        <div class="footer-top">
+          <p>{m.footer_disclaimer()}</p>
+          <nav class="footer-links" aria-label={m.nav_footer()}>
+            <a href={localizeHref('/download/', locale)}>{m.nav_download()}</a>
+            <a href={localizeHref('/api/', locale)}>{m.nav_api()}</a>
+            <a href={localizeHref('/sources/', locale)}>{m.nav_sources()}</a>
+            <a href="https://github.com/risan/fx">{m.footer_source()}</a>
+          </nav>
+        </div>
+        <p class="footer-credits">
+          {m.footer_credits_label()}{' '}
+          {CREDITS.map(([name, url], index) => (
+            <>{index > 0 ? ' · ' : ''}<a href={url} rel="noopener">{name}</a></>
+          ))}
+        </p>
       </div>
     </footer>
-    <nav class="tab-bar" aria-label={t('nav_main')}>
+    <nav class="tab-bar" aria-label={m.nav_main()}>
       {NAV_LINKS.map(([key, href, label]) => (
         <a href={localizeHref(href, locale)} aria-current={section === key ? 'page' : undefined}>{label}</a>
       ))}
     </nav>
     <script>
-      // Keep the current query and hash when switching locales.
+      // The switcher keeps the query and hash of the page.
       for (const link of document.querySelectorAll('.lang-switch a[href]')) {
         const target = link.getAttribute('href');
 
@@ -159,7 +177,8 @@ const dataDate = loadCurrencies().map((currency) => currency.end).filter(Boolean
       const currentMode = () => (MODES.includes(root.dataset.theme) ? root.dataset.theme : 'system');
 
       function showMode() {
-        const label = toggle.getAttribute(`data-label-${currentMode()}`);
+        const mode = currentMode();
+        const label = toggle.getAttribute(`data-label-${mode}`);
 
         toggle.setAttribute('aria-label', label);
         toggle.setAttribute('title', label);

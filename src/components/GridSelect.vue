@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import {
   SelectContent,
@@ -14,24 +14,40 @@ import {
   SelectViewport,
 } from 'reka-ui';
 
-const props = defineProps({
-  id: { type: String, required: true },
-  label: { type: String, required: true },
-  options: { type: Array, required: true },
-});
+interface GridSelectOption {
+  value: string;
+  label: string;
+}
 
-const modelValue = defineModel({ type: String, required: true });
+const props = withDefaults(
+  defineProps<{
+    id: string;
+    label: string;
+    options: GridSelectOption[];
+    compact?: boolean;
+  }>(),
+  {
+    compact: false,
+  },
+);
+
+const value = defineModel<string>({ required: true });
 const labelId = computed(() => `${props.id}-label`);
 </script>
 
 <template>
   <div class="grid-select">
-    <label :id="labelId" class="grid-select__label" :for="props.id">
+    <label v-if="!props.compact" :id="labelId" class="grid-select__label" :for="props.id">
       {{ props.label }}
     </label>
 
-    <SelectRoot v-model="modelValue">
-      <SelectTrigger :id="props.id" class="grid-select__trigger" :aria-labelledby="labelId">
+    <SelectRoot v-model="value">
+      <SelectTrigger
+        :id="props.id"
+        class="btn grid-select__trigger"
+        :aria-label="props.compact ? props.label : undefined"
+        :aria-labelledby="props.compact ? undefined : labelId"
+      >
         <SelectValue class="grid-select__value" />
 
         <svg aria-hidden="true" class="grid-select__chevron" viewBox="0 0 16 16" fill="none">
@@ -83,39 +99,31 @@ const labelId = computed(() => `${props.id}-label`);
   </div>
 </template>
 
-<style scoped>
+<style>
 .grid-select {
   display: inline-flex;
   min-width: 0;
   max-width: 100%;
   align-items: center;
-  gap: 12px;
+  gap: var(--s-3);
 }
 
-:global(.grid-select__label) {
+.grid-select__label {
   flex: none;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
   white-space: nowrap;
 }
-</style>
 
-<style>
 .grid-select__trigger {
-  display: inline-flex;
-  min-width: 58px;
-  height: 32px;
-  align-items: center;
+  min-width: 0;
+  max-width: 100%;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 10px;
-  border: 1px solid var(--rule-strong);
+  gap: var(--s-3);
+  padding-right: 10px;
+  padding-left: 10px;
   border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-  font: inherit;
   text-align: left;
 }
 
@@ -126,11 +134,6 @@ const labelId = computed(() => `${props.id}-label`);
 
 .grid-select__trigger[aria-expanded='true'] {
   border-color: var(--accent);
-}
-
-.grid-select__trigger:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 .grid-select__value {
@@ -147,7 +150,7 @@ const labelId = computed(() => `${props.id}-label`);
   height: 16px;
   flex: none;
   color: var(--muted);
-  transition: transform 120ms ease;
+  transition: transform var(--t-fast) var(--ease);
 }
 
 .grid-select__trigger[aria-expanded='true'] .grid-select__chevron {
@@ -165,12 +168,12 @@ const labelId = computed(() => `${props.id}-label`);
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 8px 24px #00000018;
+  box-shadow: var(--shadow-pop);
   transform-origin: var(--reka-select-content-transform-origin);
 }
 
 .grid-select__content[data-state='open'] {
-  animation: grid-select-enter 120ms ease;
+  animation: grid-select-enter var(--t-fast) var(--ease);
 }
 
 .grid-select__viewport {
@@ -185,8 +188,8 @@ const labelId = computed(() => `${props.id}-label`);
   overflow: hidden;
   padding: 6px 9px 5px;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -201,7 +204,7 @@ const labelId = computed(() => `${props.id}-label`);
   border-radius: 7px;
   color: var(--ink);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
   outline: none;
   user-select: none;
@@ -213,11 +216,11 @@ const labelId = computed(() => `${props.id}-label`);
 }
 
 .grid-select__item[data-state='checked'] {
-  font-weight: 600;
+  font-weight: var(--fw-strong);
 }
 
 .grid-select__item[data-disabled] {
-  color: var(--muted);
+  color: var(--faint);
   cursor: not-allowed;
 }
 

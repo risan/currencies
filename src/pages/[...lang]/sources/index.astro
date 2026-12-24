@@ -1,63 +1,89 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { loadSources } from '../../../lib/data.js';
-import { localePaths, translator } from '../../../lib/i18n.js';
+import { anchor, localePaths } from '../../../lib/i18n.js';
+import { frequencyLabels } from '../../../lib/labels.js';
+import * as m from '../../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
-const locale = Astro.currentLocale ?? 'en';
-const t = translator(locale);
 const sources = loadSources();
+const frequencies = frequencyLabels();
+const TERMS = {
+  'bis-daily': m.source_terms_bis(),
+  'bis-monthly': m.source_terms_bis(),
+  'imf-daily': m.source_terms_imf(),
+  'imf-monthly': m.source_terms_imf(),
+  'worldbank-monthly': m.source_terms_worldbank(),
+  coinmetrics: m.source_terms_coinmetrics(),
+  frankfurter: m.source_terms_frankfurter(),
+};
 ---
 
-<Base title={t('sources_title')} description={t('sources_lede')} section="sources">
-  <div class="page-head">
-    <h1>{t('sources_title')}</h1>
-    <p class="lede">{t('sources_lede')}</p>
-  </div>
+<Base title={m.sources_title()} description={m.sources_lede()} section="sources">
+  <h1 class="page-title">{m.sources_title()}</h1>
+  <p class="lede">{m.sources_lede()}</p>
 
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>{t('col_source_name')}</th><th>{t('col_status')}</th><th>{t('col_frequency')}</th><th>{t('source_terms_label')}</th></tr></thead>
+  <div class="table-scroll sources">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th scope="col">{m.col_source_name()}</th>
+          <th scope="col">{m.col_status()}</th>
+          <th scope="col">{m.col_frequency()}</th>
+          <th scope="col">{m.source_terms_label()}</th>
+        </tr>
+      </thead>
       <tbody>
         {sources.map((source) => (
           <tr id={source.id}>
             <td><a href={source.url} rel="noopener">{source.name}</a> <code>{source.id}</code></td>
-            <td>{source.official ? t('official') : <span class="badge badge-unofficial">{t('unofficial')}</span>}</td>
-            <td>{t(`freq_${source.frequency}`)}</td>
-            <td>
-              {source.id.startsWith('bis-') ? (
-                <>{t('source_terms_bis')} {source.terms && <a href={source.terms} rel="noopener">{t('source_terms_link')}</a>}</>
-              ) : source.id.startsWith('imf-') ? (
-                <>{t('source_terms_imf')} {source.terms && <a href={source.terms} rel="noopener">{t('source_terms_link')}</a>}</>
-              ) : source.id === 'coinmetrics' ? (
-                <>{t('source_terms_coinmetrics')} {source.terms && <a href={source.terms} rel="noopener">{t('source_terms_link')}</a>}</>
-              ) : source.id === 'frankfurter' ? (
-                <>{t('source_terms_frankfurter')} {source.terms && <a href={source.terms} rel="noopener">{t('source_terms_link')}</a>}</>
-              ) : source.id === 'worldbank-monthly' ? (
-                t('source_terms_worldbank')
-              ) : (
-                t('source_terms_none')
-              )}
+            <td>{source.official ? m.official() : <span class="tag tag-stale">{m.unofficial()}</span>}</td>
+            <td>{frequencies[source.frequency]}</td>
+            <td class="terms">
+              {TERMS[source.id] ?? m.source_terms_none()}{' '}
+              {TERMS[source.id] && source.terms && <a href={source.terms} rel="noopener">{m.source_terms_link()}</a>}
             </td>
           </tr>
         ))}
       </tbody>
     </table>
   </div>
-  <p class="muted section">{t('sources_note')}</p>
-  <section class="section">
-    <h2>{locale === 'id' ? 'Ikon mata uang' : 'Currency icons'}</h2>
-    <p>
-      {locale === 'id' ? 'Bendera oleh ' : 'Flags by '}
-      <a href="https://openmoji.org/">OpenMoji</a>
-      {locale === 'id' ? ', melalui ' : ', via '}
-      <a href="https://github.com/risan/country-flag-emoji-json">country-flag-emoji-json</a>
-      {' ('}<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>{'). '}
-      {locale === 'id' ? 'Simbol Bitcoin dan Ethereum dari ' : 'Bitcoin and Ethereum symbols from '}
-      <a href="https://github.com/spothq/cryptocurrency-icons">cryptocurrency-icons</a>
-      {' ('}<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>{'). '}
-      <a href="/icons/currencies/ATTRIBUTION.md">{locale === 'id' ? 'Atribusi dan lisensi lengkap' : 'Full attribution and licenses'}</a>.
-    </p>
-  </section>
+  <p class="muted note">{m.sources_note()}</p>
+
+  <h2>{m.icons_title()}</h2>
+  <p class="note">
+    <Fragment
+      set:html={m.icons_flags({
+        openmoji: anchor('https://openmoji.org/', 'OpenMoji'),
+        flags: anchor('https://github.com/risan/country-flag-emoji-json', 'country-flag-emoji-json'),
+        license: anchor('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0'),
+      })}
+    />{' '}
+    <Fragment
+      set:html={m.icons_crypto({
+        icons: anchor('https://github.com/spothq/cryptocurrency-icons', 'cryptocurrency-icons'),
+        license: anchor('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0 1.0'),
+      })}
+    />{' '}
+    <a href="/icons/currencies/ATTRIBUTION.md">{m.icons_attribution()}</a>.
+  </p>
 </Base>
+
+<style>
+  .sources {
+    margin: var(--s-4) 0;
+  }
+
+  .terms {
+    min-width: 280px;
+  }
+
+  h2 {
+    margin: var(--s-6) 0 var(--s-3);
+  }
+
+  .note {
+    max-width: 100ch;
+  }
+</style>

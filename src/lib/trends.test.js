@@ -4,7 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { buildTrends } from './trends.js';
-import { trendShape } from './trend-path.js';
+import { sparklineGeometry } from './sparkline-geometry.js';
+import { trendSeries } from './trend-series.js';
 
 const dates = Array.from({ length: 53 }, (_, index) =>
   new Date(Date.UTC(2025, 11, 19 + index * 7)).toISOString().slice(0, 10),
@@ -16,13 +17,13 @@ test('sparkline divides same-day quote observations by selected base', () => {
     dates.map((_, index) => 10 + index),
     dates.map(() => 2),
   );
-  const shape = trendShape(trends, 'EUR', 'USD');
+  const trend = trendSeries(trends, 'EUR', 'USD');
 
-  assert.equal(shape.change, 62 / 10 - 1);
-  assert.equal(shape.direction, 'up');
-  assert.ok(shape.path.startsWith('M2.00,26.00'));
-  assert.ok(shape.path.endsWith('L104.00,4.00'));
-  assert.equal(trendShape(trends, 'USD', 'EUR').direction, 'down');
+  assert.equal(trend.change, 62 / 10 - 1);
+  assert.equal(trend.values[0], 5);
+  assert.equal(trend.values.at(-1), 31);
+  assert.equal(sparklineGeometry(trend.values).tone, 'gain');
+  assert.equal(sparklineGeometry(trendSeries(trends, 'USD', 'EUR').values).tone, 'loss');
 });
 
 test('identity and stable pegged rates are flat', () => {
@@ -33,11 +34,9 @@ test('identity and stable pegged rates are flat', () => {
     ['EUR', 'EUR'],
     ['EUR', 'USD'],
   ]) {
-    const shape = trendShape(trends, code, base);
-    assert.equal(shape.change, 0);
-    assert.equal(shape.direction, 'flat');
-    assert.ok(!shape.path.includes('NaN'));
-    assert.ok(shape.path.endsWith(',15.00'));
+    const trend = trendSeries(trends, code, base);
+    assert.equal(trend.change, 0);
+    assert.equal(sparklineGeometry(trend.values).tone, 'flat');
   }
 });
 
@@ -45,11 +44,12 @@ test('missing observations remain disconnected and are never carried forward', (
   const quote = dates.map((_, index) => index + 1);
   quote[25] = null;
   const trends = sample(quote);
-  const shape = trendShape(trends, 'EUR', 'USD');
+  const { values } = trendSeries(trends, 'EUR', 'USD');
 
-  assert.equal((shape.path.match(/M/g) ?? []).length, 2);
-  assert.equal(trendShape(trends, 'MISSING', 'USD'), null);
-  assert.equal(trendShape(trends, 'USD', 'MISSING'), null);
+  assert.equal(values[25], null);
+  assert.equal((sparklineGeometry(values).path.match(/M/g) ?? []).length, 2);
+  assert.equal(trendSeries(trends, 'MISSING', 'USD'), null);
+  assert.equal(trendSeries(trends, 'USD', 'MISSING'), null);
 });
 
 test('short, stale, invalid and sparse overlaps do not pretend to span one year', () => {
@@ -59,7 +59,7 @@ test('short, stale, invalid and sparse overlaps do not pretend to span one year'
   const sparse = complete.map((value, index) => (index % 3 ? null : value));
 
   for (const values of [short, stale, sparse, complete.map(() => 0), complete.map(() => Infinity)]) {
-    assert.equal(trendShape(sample(values), 'EUR', 'USD'), null);
+    assert.equal(trendSeries(sample(values), 'EUR', 'USD'), null);
   }
 });
 
@@ -99,9 +99,9 @@ test('build samples widely shared weekly dates, ignores old history, stale and r
     assert.equal(trends.series.DEM, undefined);
     assert.equal(trends.series.OLD, undefined);
     assert.ok(trends.series.USD.every((value) => value === 1));
-    assert.ok(trendShape(trends, 'EUR', 'USD'));
-    assert.equal(trendShape(trends, 'BRK', 'USD'), null);
-    assert.equal(trendShape(trends, 'EUR', 'BRK'), null);
+    assert.ok(trendSeries(trends, 'EUR', 'USD'));
+    assert.equal(trendSeries(trends, 'BRK', 'USD'), null);
+    assert.equal(trendSeries(trends, 'EUR', 'BRK'), null);
     assert.ok(trends.dates.every((date, index) => date >= '2026-06-01' || trends.series.BRK[index] === null));
     assert.deepEqual(JSON.parse(JSON.stringify(trends)), trends);
   } finally {

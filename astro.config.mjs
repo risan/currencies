@@ -1,5 +1,6 @@
 import { rename, rmdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import vue from '@astrojs/vue';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
@@ -33,7 +34,15 @@ export default defineConfig({
   integrations: [vue({ appEntrypoint: '/src/lib/vue-app.js' }), indonesianNotFoundPage, sourceMaps],
   vite: {
     environments: { client: { build: { sourcemap: 'hidden' } } },
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      paraglideVitePlugin({
+        project: './project.inlang',
+        outdir: './src/paraglide',
+        // The locale is set per page at build time (src/middleware.js).
+        strategy: ['globalVariable', 'baseLocale'],
+      }),
+    ],
   },
   i18n: {
     defaultLocale: 'en',

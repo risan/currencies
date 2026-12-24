@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { loadCurrencies } from './data.js';
-import { currencyIcon } from './icons.js';
+import { currencyIcon } from './currency-icons.js';
 
 test('every listed currency has a local SVG with an explicit identity', () => {
   for (const currency of loadCurrencies()) {
