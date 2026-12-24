@@ -1,17 +1,17 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { localePaths, localizeHref, translator } from '../../lib/i18n.js';
+import { localePaths, localizeHref } from '../../lib/i18n.js';
+import * as m from '../../paraglide/messages.js';
 
 export const getStaticPaths = () => localePaths();
 
 const locale = Astro.currentLocale ?? 'en';
-const t = translator(locale);
 ---
 
-<Base title={t('not_found_title')} indexable={false} missing alternatePath="/">
-  <div class="page-head">
-    <h1>{t('not_found_title')}</h1>
-    <p class="lede">{t('not_found_text')}</p>
-    <p class="section"><a class="button" href={localizeHref('/', locale)}>{t('back_to_list')}</a></p>
-  </div>
+<Base title={m.not_found_title()} indexable={false} missing alternatePath="/">
+  <section>
+    <h1 class="page-title">{m.not_found_title()}</h1>
+    <p class="lede">{m.not_found_text()}</p>
+    <a class="btn btn-primary" href={localizeHref('/', locale)}>{m.back_home()}</a>
+  </section>
 </Base>

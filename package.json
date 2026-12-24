@@ -18,23 +18,27 @@
     "dev": "astro dev",
     "build": "node scripts/validate.js --snapshot && astro build && node scripts/check-dist.js",
     "preview": "wrangler dev",
+    "pretest": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy globalVariable baseLocale --silent",
     "test": "node --test --test-concurrency=2 src/lib/*.test.js scrapers/*.test.js scripts/*.test.js",
     "lint": "oxlint --threads=2 src scripts scrapers astro.config.mjs",
-    "format": "oxfmt --threads=2 .oxlintrc.json .oxfmtrc.json astro.config.mjs package.json 'src/components/**/*.{vue,js}' 'src/lib/{icons,search,trend-path,trends}*.js'",
-    "format:check": "oxfmt --threads=2 --check .oxlintrc.json .oxfmtrc.json astro.config.mjs package.json 'src/components/**/*.{vue,js}' 'src/lib/{icons,search,trend-path,trends}*.js'"
+    "format": "oxfmt --threads=2 .oxlintrc.json .oxfmtrc.json astro.config.mjs package.json 'src/components/**/*.{vue,js}' src/styles/grid.css 'src/lib/{currency-icons,search,sparkline-geometry,trend}*.js'",
+    "format:check": "oxfmt --threads=2 --check .oxlintrc.json .oxfmtrc.json astro.config.mjs package.json 'src/components/**/*.{vue,js}' src/styles/grid.css 'src/lib/{currency-icons,search,sparkline-geometry,trend}*.js'"
   },
   "dependencies": {
     "@astrojs/vue": "^7.1.7",
     "@fontsource-variable/schibsted-grotesk": "^5.3.0",
     "@fontsource/fragment-mono": "^5.3.0",
+    "@inlang/paraglide-js": "^2.29.3",
     "@tanstack/vue-table": "^8.21.3",
     "astro": "^7.3.8",
     "fflate": "^0.8.3",
+    "fuse.js": "^7.5.0",
     "reka-ui": "^2.12.0",
     "uplot": "^1.6.32",
     "vue": "^3.5.48"
   },
   "devDependencies": {
+    "@inlang/plugin-message-format": "4.4.0",
     "@tailwindcss/vite": "^4.3.5",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",

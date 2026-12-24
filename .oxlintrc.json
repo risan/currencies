@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["src/vendor/**"],
+  "ignorePatterns": ["src/paraglide/**", "src/vendor/**"],
   "plugins": ["oxc", "unicorn", "vue"],
   "env": {
     "browser": true,

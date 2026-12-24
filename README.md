@@ -63,7 +63,11 @@ npm run lint     # Lint JavaScript, Vue, and Astro source with Oxlint
 npm run format:check # Check formatting with Oxfmt
 ```
 
-The explorer uses Vue 3 and TanStack Table. Tailwind CSS v4 supplies utilities and theme tokens without its preflight reset, so the existing global stylesheet keeps its own base styles. Oxfmt covers tooling config, `package.json`, components under `src/components`, and `src/lib/{icons,search,trend-path,trends}*.js`; `npm run format` applies formatting to that scope.
+The explorer uses Vue 3, TanStack Table and Reka UI, with 50 rows per page by default. Its search uses Fuse.js. The texts are in `messages/{en,id}.json`, which Paraglide JS turns into functions. Oxfmt covers tooling config, `package.json`, components under `src/components`, `src/styles/grid.css`, and `src/lib/{currency-icons,search,sparkline-geometry,trend}*.js`; `npm run format` applies formatting to that scope.
+
+### Shared design
+
+This site, [saham-id](https://github.com/risan/saham-id) and [reksadana-id](https://github.com/risan/reksadana-id) have one design. These files are the same in all three, so change them in all three: `src/styles/global.css` (colors, type, spacing, controls), `src/styles/grid.css` (the explorer: table, sort icons, pager, compare bar), and `GridSelect.vue`, `GridPager.vue`, `SortButton.vue` and `Sparkline.vue` in `src/components`. Tailwind CSS v4 only supplies utilities, without its reset.
 
 The site reads `data/` at build time. `npm run build` needs `data/currencies.json`, `data/sources.json`, and `data/rates/*.csv`.
 

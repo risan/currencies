@@ -135,7 +135,7 @@ onUnmounted(removeListeners);
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--r-1);
   background: transparent;
   color: var(--warn);
   cursor: help;
@@ -154,16 +154,15 @@ onUnmounted(removeListeners);
   z-index: 100;
   width: 240px;
   max-width: calc(100vw - 24px);
-  box-sizing: border-box;
-  padding: 9px 11px;
+  padding: var(--s-3) var(--s-4);
   border: 1px solid var(--rule-strong);
-  border-radius: 5px;
-  background: var(--ink);
-  color: var(--paper);
-  font: 12px/1.5 var(--sans);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--fs-sm) / 1.5 var(--sans);
   text-align: left;
   white-space: normal;
-  box-shadow: 0 3px 12px #0003;
+  box-shadow: var(--shadow-pop);
 }
 @media (max-width: 580px) {
   .status-icon {

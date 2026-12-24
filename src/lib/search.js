@@ -1,92 +1,94 @@
-function normalize(value) {
-  return String(value ?? '')
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
+import Fuse from 'fuse.js';
+
+// A word with two neighbouring letters swapped is a worse match than the word itself, and better than other mistakes.
+const SWAP_PENALTY = 0.1;
+
+const normalize = (text) => text.normalize('NFKC').toLowerCase();
+
+// Fuse counts swapped letters as two mistakes, which is too many for a short word such as "eruo".
+function withSwaps(term) {
+  const swaps = Array.from(
+    { length: term.length - 1 },
+    (_, index) => term.slice(0, index) + term[index + 1] + term[index] + term.slice(index + 2),
+  );
+
+  return [...new Set([term, ...swaps])];
 }
 
-function editDistance(left, right) {
-  const rows = Array.from({ length: left.length + 1 }, (_, index) => [index]);
-  rows[0] = Array.from({ length: right.length + 1 }, (_, index) => index);
+export function createCurrencySearch(currencies) {
+  const index = new Fuse(currencies, {
+    keys: [{ name: 'code', weight: 3 }, { name: 'name', weight: 2 }, 'kind'],
+    threshold: 0.34,
+    ignoreLocation: true,
+    ignoreDiacritics: true,
+    includeScore: true,
+  });
 
-  for (let i = 1; i <= left.length; i += 1) {
-    for (let j = 1; j <= right.length; j += 1) {
-      rows[i][j] = Math.min(
-        rows[i - 1][j] + 1,
-        rows[i][j - 1] + 1,
-        rows[i - 1][j - 1] + Number(left[i - 1] !== right[j - 1]),
-      );
+  const wordsOf = new Map(
+    currencies.map((currency) => [
+      currency,
+      normalize(`${currency.code} ${currency.name} ${currency.kind}`).split(/[^\p{L}\p{N}]+/u),
+    ]),
+  );
 
-      if (i > 1 && j > 1 && left[i - 1] === right[j - 2] && left[i - 2] === right[j - 1]) {
-        rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
-      }
-    }
-  }
+  // How far each matching currency is from the term. 0 is a whole word or code.
+  function distances(term) {
+    const best = new Map();
+    const note = (currency, distance) => best.set(currency, Math.min(distance, best.get(currency) ?? Infinity));
 
-  return rows[left.length][right.length];
-}
-
-function tokenScore(token, words) {
-  let best = Infinity;
-
-  for (const word of words) {
-    if (word === token) {
-      return 0;
+    for (const { item, score } of index.search(term)) {
+      note(item, 0.3 + score);
     }
 
-    if (word.startsWith(token)) {
-      best = Math.min(best, 1);
-    } else if (word.includes(token)) {
-      best = Math.min(best, 2);
-    } else if (token.length >= 3) {
-      const tolerance = token.length >= 5 ? 2 : 1;
+    for (const variant of term.length > 3 ? withSwaps(term) : [term]) {
+      const penalty = variant === term ? 0 : SWAP_PENALTY;
 
-      if (Math.abs(word.length - token.length) <= tolerance) {
-        const distance = editDistance(token, word);
-
-        if (distance <= tolerance) {
-          best = Math.min(best, 3 + distance);
+      for (const [currency, words] of wordsOf) {
+        if (words.includes(variant)) {
+          note(currency, penalty);
+        } else if (words.some((word) => word.startsWith(variant))) {
+          note(currency, 0.1 + penalty);
         }
       }
     }
+
+    return best;
   }
 
-  return best;
-}
+  return (query) => {
+    const terms = normalize(query)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean);
 
-export function searchCurrencies(currencies, query) {
-  const normalized = normalize(query);
+    if (!terms.length) {
+      return currencies;
+    }
 
-  if (!normalized) {
-    return [...currencies];
-  }
+    const isCode = (currency, text) => currency.code.toLowerCase() === text;
+    // A full code means that currency, not every name close to it.
+    const exact = currencies.find((currency) => isCode(currency, terms.join(' ')));
 
-  const exact = currencies.find((currency) => normalize(currency.code) === normalized);
+    if (exact) {
+      return [exact];
+    }
 
-  if (exact) {
-    return [exact];
-  }
+    const byTerm = terms.map(distances);
 
-  const tokens = normalized.split(' ');
-
-  return currencies
-    .map((currency, index) => {
-      const code = normalize(currency.code);
-      const name = normalize(currency.name);
-      const words = `${code} ${name} ${normalize(currency.kind)}`.split(' ');
-      let score = tokens.reduce((total, token) => total + tokenScore(token, words), 0);
-
-      if (code.startsWith(normalized)) {
-        score = -3 + (code.length - normalized.length) / 100;
-      } else if (name.includes(normalized)) {
-        score -= 1;
+    // The start of a code is the most likely intent: "us" means USD before the currencies with "us" in their name.
+    function rank(currency) {
+      if (terms.some((term) => isCode(currency, term))) {
+        return -2;
       }
 
-      return { currency, score, index };
-    })
-    .filter((match) => Number.isFinite(match.score))
-    .sort((left, right) => left.score - right.score || left.index - right.index)
-    .map((match) => match.currency);
+      if (currency.code.toLowerCase().startsWith(terms.join(' '))) {
+        return -1 + currency.code.length / 100;
+      }
+
+      return byTerm.reduce((total, found) => total + found.get(currency), 0);
+    }
+
+    return currencies
+      .filter((currency) => byTerm.every((found) => found.has(currency)))
+      .sort((a, b) => rank(a) - rank(b));
+  };
 }
