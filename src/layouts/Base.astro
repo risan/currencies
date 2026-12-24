@@ -62,10 +62,11 @@ const dataDate = loadCurrencies().map((currency) => currency.end).filter(Boolean
     <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
     <title>{title === undefined ? t('site_name') : `${title} · ${t('site_name')}`}</title>
     {
+      // Not `defer`: the scripts of the page would then wait for it.
       import.meta.env.PROD && (
         <script
           is:inline
-          defer
+          async
           src="https://stats.risanb.com/script.js"
           data-site="fx.risanb.com"
           data-auto={missing ? 'false' : undefined}
