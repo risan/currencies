@@ -108,8 +108,8 @@ const title = t('currency_title', { code: currency.code, name: currency.name });
     <h2>{t('downloads')}</h2>
     {hasRates ? (
       <div class="button-row">
-        <a class="button" href={`/csv/rates/${currency.code}.csv`} download>{t('download_csv')} · {currency.code}.csv</a>
-        <a class="button" href={`/api/rates/${currency.code}.json`}>{t('download_json')} · {currency.code}.json</a>
+        <a class="button" href={`/csv/rates/${currency.code}.csv`} download data-pagepulse-click="Download data">{t('download_csv')} · {currency.code}.csv</a>
+        <a class="button" href={`/api/rates/${currency.code}.json`} data-pagepulse-click="Download data">{t('download_json')} · {currency.code}.json</a>
         <a class="button" href={localizeHref('/download/', locale)}>{t('download_all')}</a>
       </div>
     ) : (
