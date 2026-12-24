@@ -8,7 +8,7 @@ import { formatDate } from '../lib/format.js';
 import { LOCALES, localizeHref, translator, unlocalizedPath } from '../lib/i18n.js';
 import { buildRelease } from '../vendor/ooops/upload-maps.mjs';
 
-const { title, description, section, indexable = true, alternatePath } = Astro.props;
+const { title, description, section, indexable = true, missing = false, alternatePath } = Astro.props;
 
 const locale = Astro.currentLocale ?? 'en';
 const t = translator(locale);
@@ -61,6 +61,19 @@ const dataDate = loadCurrencies().map((currency) => currency.end).filter(Boolean
     <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(faviconSvg)}`} />
     <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
     <title>{title === undefined ? t('site_name') : `${title} · ${t('site_name')}`}</title>
+    {
+      // Not `defer`: the scripts of the page would then wait for it.
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          async
+          src="https://stats.risanb.com/script.js"
+          data-site="fx.risanb.com"
+          data-auto={missing ? 'false' : undefined}
+          data-missing={missing ? '' : undefined}
+        />
+      )
+    }
   </head>
   <body>
     <a class="skip-link" href="#main">{t('skip_to_content')}</a>
