@@ -103,6 +103,10 @@ The site is a set of static assets served by a Cloudflare Worker with no script 
 
 `scripts/check-dist.js` runs after the build and fails it when `dist/` has more than 19,000 files, a file over 24 MiB, or no `404.html` / `id/404.html` (Cloudflare's free plan allows 20,000 files of up to 25 MiB). `public/_headers` sets open CORS on `/api/*`, `/csv/*`, and `/download/*`.
 
+## Visits
+
+[Pagepulse](https://github.com/risan/pagepulse), the site owner's own analytics at `stats.risanb.com`, counts the visits without cookies. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). Pagepulse accepts visits only from `fx.risanb.com`, and the script does nothing on localhost.
+
 ## Error reports
 
 Errors in the browser go to [Ooops!](https://github.com/risan/ooops), the site owner's own error tracker at `errors.risanb.com`. This happens only on `fx.risanb.com`, never on localhost or a preview. [`src/lib/errors.js`](src/lib/errors.js) starts it.

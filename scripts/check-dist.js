@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 // Cloudflare's free plan allows 20,000 files per deployment and 25 MiB per file.
@@ -37,6 +37,16 @@ if (files.length > MAX_FILES) {
 for (const notFoundPage of ['404.html', 'id/404.html']) {
   if (!existsSync(path.join(DIST_DIR, notFoundPage))) {
     console.error(`${DIST_DIR}/${notFoundPage} is missing.`);
+    process.exit(1);
+  }
+}
+
+// Pagepulse counts the visits, and lists the broken links that lead to a 404 page.
+for (const [page, isMissing] of [['index.html', false], ['id/index.html', false], ['404.html', true], ['id/404.html', true]]) {
+  const tag = /<script[^>]* src="https:\/\/stats\.risanb\.com\/script\.js"[^>]*>/.exec(readFileSync(path.join(DIST_DIR, page), 'utf8'))?.[0] ?? '';
+
+  if (!tag.includes('data-site="fx.risanb.com"') || tag.includes('data-missing') !== isMissing || tag.includes('data-auto="false"') !== isMissing) {
+    console.error(`${DIST_DIR}/${page} does not have the right Pagepulse script.`);
     process.exit(1);
   }
 }
