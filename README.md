@@ -105,7 +105,7 @@ The site is a set of static assets served by a Cloudflare Worker with no script 
 
 ## Visits
 
-[Pagepulse](https://github.com/risan/pagepulse), the site owner's own analytics at `stats.risanb.com`, counts the visits without cookies. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). Pagepulse accepts visits only from `fx.risanb.com`, and the script does nothing on localhost.
+[Pagepulse](https://github.com/risan/pagepulse), the site owner's own analytics at `stats.risanb.com`, counts the visits without cookies, and clicks on the buttons with a name in `data-pagepulse-click`. The script tag is in [`src/layouts/Base.astro`](src/layouts/Base.astro). Pagepulse accepts visits only from `fx.risanb.com`, and the script does nothing on localhost.
 
 ## Error reports
 

@@ -36,6 +36,7 @@ const numberFormat = new Intl.NumberFormat(intlLocale(locale));
                 class="archive-download"
                 href={`/download/${archive.name}.zip`}
                 download
+                data-pagepulse-click="Download data"
                 aria-label={`${t('download_title')} ${archive.name}.zip`}
               >
                 <span class="download-mark" aria-hidden="true">
