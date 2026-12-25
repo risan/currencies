@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { buildTrends } from './trends.js';
 import { sparklineGeometry } from './sparkline-geometry.js';
-import { trendSeries } from './trend-series.js';
+import { baseStrength, trendSeries } from './trend-series.js';
 
 const dates = Array.from({ length: 53 }, (_, index) =>
   new Date(Date.UTC(2025, 11, 19 + index * 7)).toISOString().slice(0, 10),
@@ -107,4 +107,15 @@ test('build samples widely shared weekly dates, ignores old history, stale and r
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test('the strength of a base is its median change against the others', () => {
+  const growth = (total) => dates.map((_, week) => 1 + (total * week) / 52);
+  const trends = { dates, series: { USD: growth(0), AAA: growth(0.1), BBB: growth(0.5), CCC: growth(-0.2) } };
+
+  const strength = baseStrength(trends, 'USD', ['USD', 'AAA', 'BBB', 'CCC', 'ZZZ']);
+
+  assert.equal(strength.count, 3);
+  assert.ok(Math.abs(strength.median - 0.1) < 1e-9);
+  assert.deepEqual(baseStrength(trends, 'ZZZ', ['USD', 'AAA']), { count: 0, median: null });
 });

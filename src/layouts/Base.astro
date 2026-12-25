@@ -18,10 +18,10 @@ const switchPath = alternatePath ?? pagePath;
 const absoluteUrl = (targetLocale) => new URL(localizeHref(pagePath, targetLocale), Astro.site).href;
 
 const NAV_LINKS = [
-  ['currencies', '/', m.nav_currencies()],
-  ['download', '/download/', m.nav_download()],
-  ['api', '/api/', m.nav_api()],
-  ['sources', '/sources/', m.nav_sources()],
+  ['currencies', '/', m.nav_currencies(), 'table-2'],
+  ['download', '/download/', m.nav_download(), 'download'],
+  ['api', '/api/', m.nav_api(), 'braces'],
+  ['sources', '/sources/', m.nav_sources(), 'book-open'],
 ];
 
 const LANGUAGE_NAMES = { en: 'English', id: 'Bahasa Indonesia' };
@@ -93,8 +93,8 @@ const themeLabel = (mode) => m.theme_label({ mode });
       <div class="wrap">
         <a class="wordmark" href={localizeHref('/', locale)}><Fragment set:html={logoMark} />FX<span>{m.site_name()}</span></a>
         <nav class="site-nav" aria-label={m.nav_main()}>
-          {NAV_LINKS.map(([key, href, label]) => (
-            <a href={localizeHref(href, locale)} aria-current={section === key ? 'page' : undefined}>{label}</a>
+          {NAV_LINKS.map(([key, href, label, iconName]) => (
+            <a href={localizeHref(href, locale)} aria-current={section === key ? 'page' : undefined}><Fragment set:html={icon(iconName, { size: 14 })} />{label}</a>
           ))}
         </nav>
         <div class="header-actions">
@@ -149,8 +149,8 @@ const themeLabel = (mode) => m.theme_label({ mode });
       </div>
     </footer>
     <nav class="tab-bar" aria-label={m.nav_main()}>
-      {NAV_LINKS.map(([key, href, label]) => (
-        <a href={localizeHref(href, locale)} aria-current={section === key ? 'page' : undefined}>{label}</a>
+      {NAV_LINKS.map(([key, href, label, iconName]) => (
+        <a href={localizeHref(href, locale)} aria-current={section === key ? 'page' : undefined}><Fragment set:html={icon(iconName, { size: 18 })} />{label}</a>
       ))}
     </nav>
     <script>

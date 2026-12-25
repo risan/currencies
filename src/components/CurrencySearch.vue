@@ -1,5 +1,5 @@
 <script setup>
-import { ComboboxAnchor, ComboboxContent, ComboboxInput, ComboboxPortal, ComboboxRoot, ComboboxTrigger } from 'reka-ui';
+import { ComboboxAnchor, ComboboxContent, ComboboxInput, ComboboxPortal, ComboboxRoot } from 'reka-ui';
 import CurrencyOption from './CurrencyOption.vue';
 import { icon } from '../lib/icons.js';
 
@@ -22,7 +22,7 @@ const query = defineModel({ type: String, required: true });
     @update:model-value="query = $event ?? ''"
   >
     <ComboboxAnchor class="combo-anchor">
-      <span class="lens" v-html="icon('search', { size: 15 })"></span>
+      <span class="lens" v-html="icon('search', { size: 16 })"></span>
       <ComboboxInput
         id="q"
         class="combo-search"
@@ -43,9 +43,7 @@ const query = defineModel({ type: String, required: true });
         @click="query = ''"
         v-html="icon('x', { size: 15 })"
       ></button>
-      <ComboboxTrigger :aria-label="labels.search">
-        <span class="flex" v-html="icon('chevron-down', { size: 16 })"></span>
-      </ComboboxTrigger>
+      <kbd aria-hidden="true">/</kbd>
     </ComboboxAnchor>
     <ComboboxPortal>
       <ComboboxContent class="combo-menu search-menu" position="popper" :side-offset="5" :collision-padding="8">

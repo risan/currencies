@@ -29,3 +29,24 @@ export function trendSeries(trends, code, base) {
 
   return { values, change: last.value / first.value - 1, firstDate: first.date, lastDate: last.date };
 }
+
+function median(values) {
+  const sorted = values.toSorted((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+
+  if (!sorted.length) {
+    return null;
+  }
+
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+// How much a currency rose or fell in a year against the other ones: the middle one of its changes.
+export function baseStrength(trends, base, codes) {
+  const changes = codes
+    .filter((code) => code !== base)
+    .map((code) => trendSeries(trends, code, base)?.change)
+    .filter(Number.isFinite);
+
+  return { count: changes.length, median: median(changes) };
+}
