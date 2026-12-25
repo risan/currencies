@@ -5,12 +5,18 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { buildTrends } from './trends.js';
 import { sparklineGeometry } from './sparkline-geometry.js';
-import { trendSeries } from './trend-series.js';
+import { baseStrength, trendSeries } from './trend-series.js';
 
 const dates = Array.from({ length: 53 }, (_, index) =>
   new Date(Date.UTC(2025, 11, 19 + index * 7)).toISOString().slice(0, 10),
 );
-const sample = (quote, base = dates.map(() => 1)) => ({ dates, series: { EUR: quote, USD: base } });
+// The days at both ends of the year: one year apart, with the first and the last value of the line.
+const ends = (series) => ({
+  dates: ['2025-12-18', '2026-12-18'],
+  series: Object.fromEntries(Object.entries(series).map(([code, values]) => [code, [values[0], values.at(-1)]])),
+});
+const withYear = (series) => ({ dates, series, year: ends(series) });
+const sample = (quote, base = dates.map(() => 1)) => withYear({ EUR: quote, USD: base });
 
 test('sparkline divides same-day quote observations by selected base', () => {
   const trends = sample(
@@ -80,7 +86,7 @@ test('build samples widely shared weekly dates, ignores old history, stale and r
     ];
 
     for (const code of ['EUR', 'GBP', 'IDR', 'BRK']) {
-      const recent = dates.map((date, index) => `${date},${index + 1},daily`);
+      const recent = ['2025-12-12,1,daily', ...dates.map((date, index) => `${date},${index + 1},daily`)];
 
       if (code === 'IDR') {
         recent.push(`${sunday},55,daily`);
@@ -95,7 +101,8 @@ test('build samples widely shared weekly dates, ignores old history, stale and r
     const trends = buildTrends(currencies, directory);
     assert.ok(trends.dates.includes(friday));
     assert.ok(!trends.dates.includes(sunday));
-    assert.ok(trends.dates.every((date) => date >= '2025-12-20'));
+    assert.equal(trends.dates[0], '2025-12-12');
+    assert.equal(trends.dates[1], '2025-12-19');
     assert.equal(trends.series.DEM, undefined);
     assert.equal(trends.series.OLD, undefined);
     assert.ok(trends.series.USD.every((value) => value === 1));
@@ -103,8 +110,48 @@ test('build samples widely shared weekly dates, ignores old history, stale and r
     assert.equal(trendSeries(trends, 'BRK', 'USD'), null);
     assert.equal(trendSeries(trends, 'EUR', 'BRK'), null);
     assert.ok(trends.dates.every((date, index) => date >= '2026-06-01' || trends.series.BRK[index] === null));
+    // The two ends of the year keep every day, also one that the line skips.
+    assert.ok(trends.year.dates.includes(sunday));
+    assert.ok(trends.year.dates.every((date) => date <= '2025-12-20' || date >= '2026-12-06'));
+    assert.equal(trendSeries(trends, 'EUR', 'USD').firstDate, '2025-12-12');
     assert.deepEqual(JSON.parse(JSON.stringify(trends)), trends);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test('the change is between the last shared day and the same day a year before, not between the ends of the line', () => {
+  const trends = sample(dates.map((_, index) => 100 - index / 10));
+  const change = (quote, base) => {
+    trends.year = {
+      dates: ['2025-12-15', '2025-12-17', '2025-12-18', '2026-12-17', '2026-12-18'],
+      series: { EUR: quote, USD: base },
+    };
+
+    return trendSeries(trends, 'EUR', 'USD');
+  };
+  const ones = [1, 1, 1, 1, 1];
+
+  assert.equal(change([1, 1, 2, 1, 3], ones).change, 0.5);
+  // The other currency has no value on the last day, so the pair is measured on the day before.
+  const earlier = change([1, 2, 5, 3, 9], [1, 1, 1, 1, null]);
+  assert.equal(earlier.change, 0.5);
+  assert.deepEqual([earlier.firstDate, earlier.lastDate], ['2025-12-17', '2026-12-17']);
+  // A day without a value takes the one before it.
+  assert.equal(change([2, null, null, 1, 3], ones).change, 0.5);
+  // Without a value of a year ago there is no change, but there is still a line.
+  const late = change([null, null, null, 1, 3], ones);
+  assert.equal(late.change, null);
+  assert.equal(late.values.length, 53);
+});
+
+test('the strength of a base is its median change against the others', () => {
+  const growth = (total) => dates.map((_, week) => 1 + (total * week) / 52);
+  const trends = withYear({ USD: growth(0), AAA: growth(0.1), BBB: growth(0.5), CCC: growth(-0.2) });
+
+  const strength = baseStrength(trends, 'USD', ['USD', 'AAA', 'BBB', 'CCC', 'ZZZ']);
+
+  assert.equal(strength.count, 3);
+  assert.ok(Math.abs(strength.median - 0.1) < 1e-9);
+  assert.deepEqual(baseStrength(trends, 'ZZZ', ['USD', 'AAA']), { count: 0, median: null });
 });

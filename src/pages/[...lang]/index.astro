@@ -2,7 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import Explorer from '../../components/Explorer.vue';
 import '../../styles/grid.css';
-import { loadCurrencies } from '../../lib/data.js';
+import { loadCurrencies, loadSources } from '../../lib/data.js';
+import { formatDate, formatNumber } from '../../lib/format.js';
+import { baseStrength } from '../../lib/trend-series.js';
 import { buildTrends } from '../../lib/trends.js';
 import { localePaths, localizeHref } from '../../lib/i18n.js';
 import { KIND_TONES, kindLabels } from '../../lib/labels.js';
@@ -15,12 +17,36 @@ const currencies = loadCurrencies();
 const trends = buildTrends(currencies);
 const listed = currencies.map(({ code, name, kind, start, end, latest, official }) => ({ code, name, kind, start, end, latest, official })).sort((a, b) => a.code.localeCompare(b.code));
 
+const POPULAR_BASES = ['USD', 'EUR', 'GBP', 'JPY', 'CNY', 'SGD', 'AUD', 'IDR'];
+const fiatCodes = currencies.filter((currency) => currency.kind === 'fiat').map((currency) => currency.code);
+const bases = POPULAR_BASES.map((code) => ({ code, ...baseStrength(trends, code, fiatCodes) }));
+
+const dataDate = currencies.map((currency) => currency.end).filter(Boolean).sort().at(-1);
+const bold = (text) => `<b>${text}</b>`;
+const count = (list) => bold(formatNumber(list.length, locale));
+
 const labels = {
   locale,
   hrefBase: localizeHref('/currency/', locale),
   search: m.search_label(),
   placeholder: m.search_placeholder(),
   clearSearch: m.clear_search(),
+  facts: [
+    m.stat_currencies({ count: count(currencies) }),
+    m.stat_active({ count: count(currencies.filter((currency) => currency.kind !== 'retired')) }),
+    m.stat_updated({ date: bold(formatDate(dataDate, locale)) }),
+    m.stat_sources({ count: count(loadSources()) }),
+  ],
+  downloadHref: localizeHref('/download/', locale),
+  downloadAll: m.home_download(),
+  baseNote: m.base_note({ base: '{base}', date: '{date}' }),
+  baseMedian: m.base_median(),
+  baseMedianTitle: m.base_median_title({ base: '{base}', count: '{count}' }),
+  sortDefault: m.sort_default(),
+  sortBy: m.sort_by(),
+  sortDirection: m.sort_direction(),
+  sortAsc: m.sort_asc(),
+  sortDesc: m.sort_desc(),
   base: m.base_label(),
   searchBase: m.search_base(),
   clearBase: m.clear_base({ code: 'USD' }),
@@ -33,12 +59,12 @@ const labels = {
     name: m.col_name(),
     rate: m.col_rate_per({ base: '{base}' }),
     trend: m.col_trend(),
+    change: m.col_change(),
     date: m.col_as_of(),
     kind: m.col_kind(),
     range: m.col_range(),
   },
   caption: m.grid_caption({ base: '{base}' }),
-  asOf: m.as_of({ date: '{date}' }),
   lastValueOn: m.last_value_on({ date: '{date}' }),
   retiredHint: m.retired_rate_hint({ date: '{date}' }),
   trend: m.trend_label({ code: '{code}', base: '{base}', change: '{change}', start: '{start}', end: '{end}' }),
@@ -63,5 +89,5 @@ const labels = {
     <h1 class="page-title">{m.home_title()}</h1>
     <p class="lede">{m.home_lede()}</p>
   </div>
-  <Explorer client:load currencies={listed} trends={trends} labels={labels} />
+  <Explorer client:load currencies={listed} trends={trends} bases={bases} labels={labels} />
 </Base>

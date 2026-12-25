@@ -3,6 +3,11 @@ import path from 'node:path';
 import { RATES_DIR } from './data.js';
 
 const DAY = 86_400_000;
+const WEEK = 7 * DAY;
+
+// A pair needs a shared day of the last two weeks, and one of a year before it or at most a week earlier.
+const RECENT = 2 * WEEK;
+const isoDate = (time) => new Date(time).toISOString().slice(0, 10);
 
 function recentRows(code, cutoff, end, directory) {
   const text = readFileSync(path.join(directory, `${code}.csv`), 'utf8');
@@ -40,12 +45,11 @@ export function buildTrends(currencies, directory = RATES_DIR) {
     .at(-1);
 
   if (!end) {
-    return { dates: [], series: {} };
+    return { dates: [], series: {}, year: { dates: [], series: {} } };
   }
 
   const endTime = Date.parse(end);
-  const cutoffTime = endTime - 365 * DAY;
-  const cutoff = new Date(cutoffTime).toISOString().slice(0, 10);
+  const cutoff = isoDate(endTime - 366 * DAY - RECENT - WEEK);
   const rowsByCode = new Map();
   const coverage = new Map();
 
@@ -54,7 +58,7 @@ export function buildTrends(currencies, directory = RATES_DIR) {
       currency.code === 'USD' ||
       currency.kind === 'retired' ||
       !currency.end ||
-      endTime - Date.parse(currency.end) > 14 * DAY
+      endTime - Date.parse(currency.end) > RECENT
     ) {
       continue;
     }
@@ -77,7 +81,7 @@ export function buildTrends(currencies, directory = RATES_DIR) {
   const weeks = new Map();
 
   for (const [date, count] of coverage) {
-    const week = Math.floor((endTime - Date.parse(date)) / (7 * DAY));
+    const week = Math.floor((endTime - Date.parse(date)) / WEEK);
     const current = weeks.get(week);
 
     if (!current || count > current.count || (count === current.count && date > current.date)) {
@@ -85,12 +89,25 @@ export function buildTrends(currencies, directory = RATES_DIR) {
     }
   }
 
-  const dates = [...weeks.values()].map(({ date }) => date).sort();
-  const series = { USD: dates.map(() => 1) };
+  // The first date is one year before the last one, or the closest day before that which most currencies have.
+  const weekly = [...weeks.values()].map(({ date }) => date).sort();
+  const last = weekly.at(-1);
+  const yearAgo = last ? `${Number(last.slice(0, 4)) - 1}${last.slice(4)}` : '';
+  const candidates = [...coverage].filter(([date]) => date <= yearAgo && Date.parse(yearAgo) - Date.parse(date) < WEEK);
+  const enough = 0.95 * Math.max(...candidates.map(([, count]) => count));
+  const opening = candidates
+    .filter(([, count]) => count >= enough)
+    .map(([date]) => date)
+    .sort()
+    .at(-1);
+  const dates = [...(opening ? [opening] : []), ...weekly.filter((date) => date > yearAgo)];
+  const seriesOn = (days) => ({
+    USD: days.map(() => 1),
+    ...Object.fromEntries([...rowsByCode].map(([code, rows]) => [code, days.map((date) => rows.get(date) ?? null)])),
+  });
+  // Every day at both ends of the year, so that each pair gets the change between its own two dates.
+  const isAtEnds = (date) => date >= isoDate(endTime - RECENT) || date <= isoDate(endTime - 365 * DAY);
+  const yearDates = [...coverage.keys()].filter(isAtEnds).sort();
 
-  for (const [code, rows] of rowsByCode) {
-    series[code] = dates.map((date) => rows.get(date) ?? null);
-  }
-
-  return { dates, series };
+  return { dates, series: seriesOn(dates), year: { dates: yearDates, series: seriesOn(yearDates) } };
 }

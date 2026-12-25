@@ -3,20 +3,27 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useVueTable } from '@tanstack/vue-table';
 import BaseCombo from './BaseCombo.vue';
 import CurrencySearch from './CurrencySearch.vue';
+import CurrencyCell from './CurrencyCell.vue';
+import GridIntro from './GridIntro.vue';
 import GridPager from './GridPager.vue';
-import GridSelect from './GridSelect.vue';
+import SegFilter from './SegFilter.vue';
 import SortButton from './SortButton.vue';
+import SortPicker from './SortPicker.vue';
 import Sparkline from './Sparkline.vue';
+import StatStrip from './StatStrip.vue';
 import UnofficialStatus from './UnofficialStatus.vue';
 import { currencyIcon } from '../lib/currency-icons.js';
-import { formatDate, formatRate } from '../lib/format.js';
+import { formatDate, formatRate, tightenSeparators } from '../lib/format.js';
 import { intlLocale } from '../lib/i18n.js';
 import { createCurrencySearch } from '../lib/search.js';
 import { trendSeries } from '../lib/trend-series.js';
+import { openRow, useGrid } from '../lib/use-grid.js';
 
-const { currencies, trends, labels } = defineProps({
+const { currencies, trends, bases, labels } = defineProps({
   currencies: { type: Array, required: true },
   trends: { type: Object, required: true },
+  // The currencies of the strip, each with its median change in a year.
+  bases: { type: Array, required: true },
   labels: { type: Object, required: true },
 });
 const PAGE_SIZES = [10, 25, 50, 100];
@@ -35,18 +42,33 @@ const pagination = ref({ pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE });
 const mounted = ref(false);
 const base = computed(() => byCode.get(baseCode.value));
 const filtered = computed(() =>
-  search(query.value).filter((currency) => kind.value === 'all' || currency.kind === kind.value),
+  search(query.value)
+    .filter((currency) => kind.value === 'all' || currency.kind === kind.value)
+    .map((currency) => {
+      const trend = trendSeries(trends, currency.code, base.value.code);
+
+      return { ...currency, trend, change: trend?.change ?? undefined };
+    }),
 );
 
 const columns = [
   { accessorKey: 'code', header: labels.columns.code },
   { accessorKey: 'name', header: labels.columns.name },
   { id: 'rate', accessorFn: (currency) => currency.latest.value, meta: { isNumber: true }, sortDescFirst: true },
-  { id: 'trend', header: labels.columns.trend, meta: { isNumber: true }, enableSorting: false },
+  { id: 'trend', header: labels.columns.trend, enableSorting: false },
+  {
+    accessorKey: 'change',
+    header: labels.columns.change,
+    meta: { isNumber: true },
+    sortDescFirst: true,
+    sortUndefined: 'last',
+  },
   { id: 'date', accessorFn: (currency) => currency.latest.date, header: labels.columns.date, sortDescFirst: true },
   { accessorKey: 'kind', header: labels.columns.kind },
   { accessorKey: 'start', header: labels.columns.range },
 ].map((column) => ({ sortDescFirst: false, ...column }));
+// The first column shows the name too, so the name has no column of its own; it is there to sort by.
+const COLUMN_VISIBILITY = { name: false };
 
 const table = useVueTable({
   get data() {
@@ -55,6 +77,7 @@ const table = useVueTable({
   columns,
   getRowId: (currency) => currency.code,
   state: {
+    columnVisibility: COLUMN_VISIBILITY,
     get sorting() {
       return sorting.value;
     },
@@ -84,17 +107,71 @@ const percent = new Intl.NumberFormat(intlLocale(locale), {
 const shortRate = new Intl.NumberFormat(intlLocale(locale), { notation: 'scientific', maximumSignificantDigits: 6 });
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
 
+// A change that shows as 0% has no color.
+const changeClass = (change) => (!(Math.abs(change) >= 0.0005) ? '' : change > 0 ? 'up' : 'down');
+const changeText = (change) => (Number.isFinite(change) ? percent.format(change).replace('-', '−') : '—');
+const headerText = (column) =>
+  column.id === 'rate' ? fill(labels.columns.rate, { base: base.value.code }) : column.columnDef.header;
+const sortOptions = computed(() => [
+  { id: '', label: labels.sortDefault },
+  ...table
+    .getAllLeafColumns()
+    .filter((column) => column.getCanSort())
+    .map((column) => ({ id: column.id, label: headerText(column) })),
+]);
+// The first column sorts by its code and by its name.
+function ariaSort(column) {
+  const [sort] = sorting.value;
+  const ids = column.id === 'code' ? ['code', 'name'] : [column.id];
+
+  return ids.includes(sort?.id) ? (sort.desc ? 'descending' : 'ascending') : undefined;
+}
+const strip = bases.map(({ code, median, count }) => {
+  const { name } = byCode.get(code);
+
+  return {
+    key: code,
+    name: code,
+    title: `${code} · ${name}`,
+    image: currencyIcon(code),
+    detail: name,
+    figure: changeText(median),
+    figureClass: changeClass(median),
+    figureNote: labels.baseMedian,
+    figureTitle: fill(labels.baseMedianTitle, { base: code, count }),
+  };
+});
+const baseNote = computed(() => {
+  const note = fill(labels.baseNote, {
+    base: `${base.value.code} (${base.value.name})`,
+    date: formatDate(base.value.latest.date, locale),
+  });
+
+  return base.value.official ? note : `${note} · ${labels.unofficial}`;
+});
+const countLabel = computed(() =>
+  filtered.value.length === 1 ? labels.rowsShownOne : fill(labels.rowsShown, { count: filtered.value.length }),
+);
+const root = ref(null);
+const { showTop } = useGrid(root, () => [query.value, kind.value, sorting.value]);
+
+const isSorted = (id) => sorting.value[0]?.id === id;
+
 const rows = computed(() =>
   table.getRowModel().rows.map(({ original: currency }) => {
     const rate = formatRate(currency.latest.value / base.value.latest.value, locale);
-    const trend = trendSeries(trends, currency.code, base.value.code);
+    const { trend } = currency;
     const date = formatDate(currency.latest.date, locale);
     const isRetired = currency.kind === 'retired';
 
     return {
       currency,
       rate,
-      cellRate: rate.length > 13 ? shortRate.format(currency.latest.value / base.value.latest.value) : rate,
+      cellRate: tightenSeparators(
+        rate.length > 13 ? shortRate.format(currency.latest.value / base.value.latest.value) : rate,
+      ),
+      change: tightenSeparators(changeText(currency.change)),
+      changeClass: changeClass(currency.change),
       isUnofficial: !currency.official || !base.value.official,
       date: isRetired ? fill(labels.lastValueOn, { date }) : date,
       dateHint: isRetired ? fill(labels.retiredHint, { date }) : undefined,
@@ -103,7 +180,7 @@ const rows = computed(() =>
         ? fill(labels.trend, {
             code: currency.code,
             base: base.value.code,
-            change: percent.format(trend.change),
+            change: changeText(trend.change),
             start: formatDate(trend.firstDate, locale),
             end: formatDate(trend.lastDate, locale),
           })
@@ -198,79 +275,85 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
 </script>
 
 <template>
-  <section class="grid-explorer" :aria-label="labels.search">
-    <div class="toolbar flex flex-wrap items-center gap-2">
-      <div class="search">
-        <CurrencySearch v-model="query" :currencies="filtered" :labels="labels" />
+  <section ref="root" class="grid-explorer" :aria-label="labels.search">
+    <GridIntro :facts="labels.facts" :download-href="labels.downloadHref" :download-label="labels.downloadAll">
+      <CurrencySearch v-model="query" :currencies="filtered" :labels="labels" />
+    </GridIntro>
+    <StatStrip v-model="baseCode" :items="strip" :label="labels.base" :note="baseNote" keep-note />
+    <div class="grid-body">
+      <div class="toolbar">
+        <span id="count" class="result-count" aria-live="polite">{{ countLabel }}</span>
+        <SegFilter v-model="kind" :options="kindOptions" :label="labels.kind" />
+        <BaseCombo v-model="baseCode" class="toolbar-item" :currencies="currencies" :labels="labels" />
+        <SortPicker :table="table" :options="sortOptions" :labels="labels" />
       </div>
-      <BaseCombo v-model="baseCode" :currencies="currencies" :labels="labels" />
-      <GridSelect id="kind" v-model="kind" :label="labels.kind" :options="kindOptions" />
-    </div>
-    <p v-if="base.code !== 'USD'" class="base-date muted small" aria-live="polite">
-      {{ base.code }} · {{ fill(labels.asOf, { date: formatDate(base.latest.date, locale) }) }}
-      <UnofficialStatus v-if="!base.official" :label="labels.unofficial" :hint="labels.unofficialHint" />
-    </p>
-    <div class="table-scroll">
-      <table class="tbl">
-        <caption class="visually-hidden">
-          {{ fill(labels.caption, { base: base.code }) }}
-        </caption>
-        <thead>
-          <tr>
-            <th
-              v-for="column in table.getVisibleLeafColumns()"
-              :key="column.id"
-              scope="col"
-              :class="{ num: column.columnDef.meta?.isNumber }"
-              :aria-sort="
-                column.getIsSorted() ? (column.getIsSorted() === 'asc' ? 'ascending' : 'descending') : undefined
-              "
+      <div class="table-scroll">
+        <table class="tbl">
+          <caption class="visually-hidden">
+            {{ fill(labels.caption, { base: base.code }) }}
+          </caption>
+          <thead>
+            <tr>
+              <th
+                v-for="column in table.getVisibleLeafColumns()"
+                :key="column.id"
+                scope="col"
+                :class="{
+                  'c-main': column.id === 'code',
+                  num: column.columnDef.meta?.isNumber,
+                  'wide-only': ['kind', 'start'].includes(column.id),
+                  'date-column': column.id === 'date',
+                }"
+                :aria-sort="ariaSort(column)"
+              >
+                <div v-if="column.id === 'code'" class="sort-pair-group">
+                  <SortButton v-for="id in ['code', 'name']" :key="id" :column="table.getColumn(id)">{{
+                    labels.columns[id]
+                  }}</SortButton>
+                </div>
+                <SortButton v-else-if="column.getCanSort()" :column="column">{{ headerText(column) }}</SortButton>
+                <template v-else>{{ column.columnDef.header }}</template>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="row in rows"
+              :key="row.currency.code"
+              :data-href="currencyHref(row.currency.code)"
+              @click="openRow($event, currencyHref(row.currency.code))"
             >
-              <SortButton v-if="column.getCanSort()" :column="column">{{
-                column.id === 'rate' ? fill(labels.columns.rate, { base: base.code }) : column.columnDef.header
-              }}</SortButton>
-              <template v-else>{{ column.columnDef.header }}</template>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in rows" :key="row.currency.code">
-            <td class="code">
-              <a class="flex items-center gap-2 mono" :href="currencyHref(row.currency.code)">
-                <img :src="currencyIcon(row.currency.code)" alt="" width="20" height="20" loading="lazy" />
-                {{ row.currency.code }}
-              </a>
-            </td>
-            <td class="name">
-              <span :title="row.currency.name">{{ row.currency.name }}</span>
-            </td>
-            <td class="num mono" :title="row.rate">
-              <UnofficialStatus v-if="row.isUnofficial" :label="labels.unofficial" :hint="labels.unofficialHint" />
-              {{ row.cellRate }}
-            </td>
-            <td class="num"><Sparkline :series="row.trend" :label="row.trendLabel" :title="row.trendLabel" /></td>
-            <td :title="row.dateHint">{{ row.date }}</td>
-            <td>
-              <span class="tag tag-type" :class="`type-${labels.kindTones[row.currency.kind]}`">{{
-                labels.kinds[row.currency.kind]
-              }}</span>
-            </td>
-            <td class="tnum" :title="row.rangeHint">{{ row.range }}</td>
-          </tr>
-          <tr v-if="!rows.length">
-            <td :colspan="columns.length" class="empty">
-              {{ labels.empty }}
-              <button class="btn" type="button" @click="reset">{{ labels.reset }}</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+              <td class="c-main">
+                <CurrencyCell :row="row" :href="currencyHref(row.currency.code)" :labels="labels" />
+              </td>
+              <td :class="['num', { 'is-sorted': isSorted('rate') }]" :title="row.rate">
+                <UnofficialStatus v-if="row.isUnofficial" :label="labels.unofficial" :hint="labels.unofficialHint" />
+                <span v-html="row.cellRate"></span>
+                <div class="sub rate-date">{{ row.date }}</div>
+              </td>
+              <td><Sparkline :series="row.trend" :label="row.trendLabel" :title="row.trendLabel" /></td>
+              <td :class="['num', row.changeClass, { 'is-sorted': isSorted('change') }]" v-html="row.change"></td>
+              <td :class="['date-column', { 'is-sorted': isSorted('date') }]" :title="row.dateHint">{{ row.date }}</td>
+              <td class="wide-only">
+                <span class="tag tag-type" :class="`type-${labels.kindTones[row.currency.kind]}`">{{
+                  labels.kinds[row.currency.kind]
+                }}</span>
+              </td>
+              <td :class="['tnum wide-only', { 'is-sorted': isSorted('start') }]" :title="row.rangeHint">
+                {{ row.range }}
+              </td>
+            </tr>
+            <tr v-if="!rows.length">
+              <td :colspan="table.getVisibleLeafColumns().length" class="empty">
+                {{ labels.empty }}
+                <button class="btn" type="button" @click="reset">{{ labels.reset }}</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-    <GridPager
-      :table="table"
-      :count="filtered.length === 1 ? labels.rowsShownOne : fill(labels.rowsShown, { count: filtered.length })"
-      :labels="labels"
-    />
+    <GridPager :table="table" :count="countLabel" :labels="labels" @turn="showTop" />
     <p class="muted small">
       {{ labels.rateNote }} <UnofficialStatus legend /> {{ labels.unofficial }}: {{ labels.unofficialHint }}
     </p>
@@ -278,42 +361,32 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
 </template>
 
 <style scoped>
-.base-date {
-  margin-bottom: 12px;
+.toolbar .toolbar-item {
+  margin-left: auto;
 }
-.tbl td.code,
-.tbl th:first-child {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  border-right: 1px solid var(--rule);
+@media (min-width: 960px) {
+  .rate-date {
+    display: none;
+  }
 }
-.tbl td.code {
-  background: var(--surface);
+@media (max-width: 959px) {
+  .date-column {
+    display: none;
+  }
 }
-.tbl tr:hover td.code {
-  background: var(--panel);
-}
-.tbl td.code img {
-  flex: none;
-  object-fit: contain;
-}
-.tbl td.name span {
-  display: block;
-  max-width: clamp(10rem, 24vw, 26rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
+@media (max-width: 1179px) {
+  .wide-only {
+    display: none;
+  }
+  /* Some columns are hidden, so the select is there to sort by them. */
+  .toolbar :deep(.sort-picker) {
+    display: flex;
+  }
 }
 @media (max-width: 719px) {
-  .toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .toolbar :deep(.grid-select__trigger) {
-    flex: 1;
-  }
-  .tbl td.name span {
-    max-width: 6.5rem;
+  .toolbar .toolbar-item {
+    flex: 1 1 100%;
+    margin-left: 0;
   }
 }
 </style>

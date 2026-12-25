@@ -67,7 +67,14 @@ The explorer uses Vue 3, TanStack Table and Reka UI, with 50 rows per page by de
 
 ### Shared design
 
-This site, [saham-id](https://github.com/risan/saham-id) and [reksadana-id](https://github.com/risan/reksadana-id) have one design. These files are the same in all three, so change them in all three: `src/styles/global.css` (colors, type, spacing, controls), `src/styles/grid.css` (the explorer: table, sort icons, pager, compare bar), and `GridSelect.vue`, `GridPager.vue`, `SortButton.vue` and `Sparkline.vue` in `src/components`. Tailwind CSS v4 only supplies utilities, without its reset.
+This site, [saham-id](https://github.com/risan/saham-id) and [reksadana-id](https://github.com/risan/reksadana-id) have one design. These files are the same in all three, so change them in all three:
+
+- `src/styles/global.css`: colors, type, spacing and controls.
+- `src/styles/grid.css`: the explorer, from its sticky toolbar and table head to the cards on a phone.
+- `src/lib/use-grid.js` and `src/lib/sparkline-geometry.js`.
+- `GridIntro.vue`, `StatStrip.vue`, `SegFilter.vue`, `SortPicker.vue`, `GridSelect.vue`, `GridPager.vue`, `SortButton.vue` and `Sparkline.vue` in `src/components`.
+
+Tailwind CSS v4 only supplies utilities, without its reset.
 
 The site reads `data/` at build time. `npm run build` needs `data/currencies.json`, `data/sources.json`, and `data/rates/*.csv`.
 
