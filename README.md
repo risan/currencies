@@ -96,7 +96,7 @@ npm run validate            # Verify against the last Git commit before publicat
 
 The [workflow](.github/workflows/update.yml) runs at 04:20 and 16:20 UTC. Every feed gets an attempt. A failed test, source, merge or validation prevents the data commit. The update pauses if live crypto is more than four days old or another active series is more than fourteen days old. The build also validates the snapshot without needing Git. After a failure, inspect the source outcome and affected rows before retrying. Do not bypass the gate or replace missing observations with yesterday's rate.
 
-Every pull request to `main`, and every merge that changes more than data, runs the lint, the format check, the tests and a full build ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
+Every pull request to `main`, and every merge, runs the lint, the format check, the tests and a full build ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
 
 ### Choosing a rate
 
