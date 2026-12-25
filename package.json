@@ -20,9 +20,10 @@
     "preview": "wrangler dev",
     "pretest": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy globalVariable baseLocale --silent",
     "test": "node --test --test-concurrency=2 src/lib/*.test.js scrapers/*.test.js scripts/*.test.js",
-    "lint": "oxlint --threads=2 src scripts scrapers astro.config.mjs",
-    "format": "oxfmt --threads=2 .oxlintrc.json .oxfmtrc.json astro.config.mjs package.json 'src/components/**/*.{vue,js}' src/styles/grid.css 'src/lib/{currency-icons,search,sparkline-geometry,trend,use-grid}*.js'",
-    "format:check": "oxfmt --threads=2 --check .oxlintrc.json .oxfmtrc.json astro.config.mjs package.json 'src/components/**/*.{vue,js}' src/styles/grid.css 'src/lib/{currency-icons,search,sparkline-geometry,trend,use-grid}*.js'"
+    "test:e2e": "playwright test",
+    "lint": "oxlint --threads=2 src scripts scrapers e2e astro.config.mjs playwright.config.js",
+    "format": "oxfmt --threads=2 .oxlintrc.json .oxfmtrc.json astro.config.mjs playwright.config.js e2e package.json 'src/components/**/*.{vue,js}' src/styles/grid.css 'src/lib/{columns,currency-icons,search,sparkline-geometry,trend,use-grid}*.js'",
+    "format:check": "oxfmt --threads=2 --check .oxlintrc.json .oxfmtrc.json astro.config.mjs playwright.config.js e2e package.json 'src/components/**/*.{vue,js}' src/styles/grid.css 'src/lib/{columns,currency-icons,search,sparkline-geometry,trend,use-grid}*.js'"
   },
   "dependencies": {
     "@astrojs/vue": "^7.1.7",
@@ -39,6 +40,7 @@
   },
   "devDependencies": {
     "@inlang/plugin-message-format": "4.4.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",

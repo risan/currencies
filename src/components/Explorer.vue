@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useVueTable } from '@tanstack/vue-table';
 import BaseCombo from './BaseCombo.vue';
 import CurrencySearch from './CurrencySearch.vue';
@@ -12,9 +13,11 @@ import SortPicker from './SortPicker.vue';
 import Sparkline from './Sparkline.vue';
 import StatStrip from './StatStrip.vue';
 import UnofficialStatus from './UnofficialStatus.vue';
+import { OPTIONAL_COLUMNS, columnsForWidth, currenciesToCsv, parseColumns } from '../lib/columns.js';
 import { currencyIcon } from '../lib/currency-icons.js';
 import { formatDate, formatRate, tightenSeparators } from '../lib/format.js';
 import { intlLocale } from '../lib/i18n.js';
+import { icon } from '../lib/icons.js';
 import { createCurrencySearch } from '../lib/search.js';
 import { trendSeries } from '../lib/trend-series.js';
 import { openRow, useGrid } from '../lib/use-grid.js';
@@ -67,8 +70,17 @@ const columns = [
   { accessorKey: 'kind', header: labels.columns.kind },
   { accessorKey: 'start', header: labels.columns.range },
 ].map((column) => ({ sortDescFirst: false, ...column }));
+const STORAGE_KEY = 'explorer-columns';
+// The first HTML has every column; until the page knows its width, the styles hide the ones that do not fit.
+const width = ref(Infinity);
+const ownColumns = ref(null);
+const shownColumns = computed(() => ownColumns.value ?? columnsForWidth(width.value));
+const isShown = (id) => shownColumns.value.includes(id);
 // The first column shows the name too, so the name has no column of its own; it is there to sort by.
-const COLUMN_VISIBILITY = { name: false };
+const columnVisibility = computed(() => ({
+  name: false,
+  ...Object.fromEntries(OPTIONAL_COLUMNS.map((id) => [id, isShown(id)])),
+}));
 
 const table = useVueTable({
   get data() {
@@ -77,7 +89,9 @@ const table = useVueTable({
   columns,
   getRowId: (currency) => currency.code,
   state: {
-    columnVisibility: COLUMN_VISIBILITY,
+    get columnVisibility() {
+      return columnVisibility.value;
+    },
     get sorting() {
       return sorting.value;
     },
@@ -126,6 +140,49 @@ function ariaSort(column) {
 
   return ids.includes(sort?.id) ? (sort.desc ? 'descending' : 'ascending') : undefined;
 }
+// A link, or a change of the width, can leave the list sorted by a column that does not show.
+const isSortHidden = computed(() => {
+  const [sort] = sorting.value;
+
+  return OPTIONAL_COLUMNS.includes(sort?.id) && !isShown(sort.id);
+});
+const columnOptions = computed(() =>
+  OPTIONAL_COLUMNS.map((id) => ({ id, label: labels.columnOptions[id], isShown: isShown(id) })),
+);
+
+function toggleColumn(id) {
+  ownColumns.value = OPTIONAL_COLUMNS.filter((other) => (other === id ? !isShown(id) : isShown(other)));
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ownColumns.value));
+  } catch {
+    // Keep the choice in memory when storage is disabled.
+  }
+}
+
+function readOwnColumns() {
+  try {
+    ownColumns.value = parseColumns(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    // Storage may be disabled.
+  }
+}
+
+function followWidth() {
+  width.value = window.innerWidth;
+}
+
+function exportCsv() {
+  const list = table.getPrePaginationRowModel().rows.map((row) => row.original);
+  const file = new Blob([currenciesToCsv(list, base.value, shownColumns.value)], { type: 'text/csv;charset=utf-8' });
+  const link = document.createElement('a');
+
+  link.href = URL.createObjectURL(file);
+  link.download = `fx-${base.value.code}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 const strip = bases.map(({ code, median, count }) => {
   const { name } = byCode.get(code);
 
@@ -268,10 +325,16 @@ watch([query, kind, baseCode, sorting, pagination], saveUrl);
 
 onMounted(() => {
   restoreUrl();
+  readOwnColumns();
+  followWidth();
   mounted.value = true;
   window.addEventListener('popstate', restoreUrl);
+  window.addEventListener('resize', followWidth);
 });
-onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
+onUnmounted(() => {
+  window.removeEventListener('popstate', restoreUrl);
+  window.removeEventListener('resize', followWidth);
+});
 </script>
 
 <template>
@@ -285,7 +348,40 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
         <span id="count" class="result-count" aria-live="polite">{{ countLabel }}</span>
         <SegFilter v-model="kind" :options="kindOptions" :label="labels.kind" />
         <BaseCombo v-model="baseCode" class="toolbar-item" :currencies="currencies" :labels="labels" />
-        <SortPicker :table="table" :options="sortOptions" :labels="labels" />
+        <SortPicker :class="{ 'is-needed': isSortHidden }" :table="table" :options="sortOptions" :labels="labels" />
+        <div class="toolbar-actions">
+          <PopoverRoot>
+            <PopoverTrigger id="columns-btn" class="btn btn-columns"
+              ><span v-html="icon('columns-3', { size: 14 })"></span>{{ labels.chooseColumns }}</PopoverTrigger
+            >
+            <PopoverPortal>
+              <PopoverContent
+                class="columns-pop columns-short"
+                align="end"
+                :side-offset="6"
+                :collision-padding="10"
+                :aria-label="labels.chooseColumns"
+              >
+                <label v-for="option in columnOptions" :key="option.id" class="flex items-center gap-2">
+                  <input type="checkbox" :checked="option.isShown" @change="toggleColumn(option.id)" />
+                  {{ option.label }}
+                </label>
+              </PopoverContent>
+            </PopoverPortal>
+          </PopoverRoot>
+          <button
+            id="export"
+            class="btn"
+            type="button"
+            data-pagepulse-click="Download data"
+            :title="labels.csvTitle"
+            :aria-label="labels.csvTitle"
+            :disabled="!filtered.length"
+            @click="exportCsv"
+          >
+            <span v-html="icon('download', { size: 14 })"></span><span class="btn-label">CSV</span>
+          </button>
+        </div>
       </div>
       <div class="table-scroll">
         <table class="tbl">
@@ -301,8 +397,8 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
                 :class="{
                   'c-main': column.id === 'code',
                   num: column.columnDef.meta?.isNumber,
-                  'wide-only': ['kind', 'start'].includes(column.id),
-                  'date-column': column.id === 'date',
+                  'wide-only': !mounted && ['kind', 'start'].includes(column.id),
+                  'date-column': !mounted && column.id === 'date',
                 }"
                 :aria-sort="ariaSort(column)"
               >
@@ -324,22 +420,45 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
               @click="openRow($event, currencyHref(row.currency.code))"
             >
               <td class="c-main">
-                <CurrencyCell :row="row" :href="currencyHref(row.currency.code)" :labels="labels" />
+                <CurrencyCell
+                  :row="row"
+                  :href="currencyHref(row.currency.code)"
+                  :labels="labels"
+                  :kind-tag="!mounted ? 'auto' : isShown('kind') ? 'card' : 'always'"
+                />
               </td>
               <td :class="['num', { 'is-sorted': isSorted('rate') }]" :title="row.rate">
                 <UnofficialStatus v-if="row.isUnofficial" :label="labels.unofficial" :hint="labels.unofficialHint" />
                 <span v-html="row.cellRate"></span>
-                <div class="sub rate-date">{{ row.date }}</div>
+                <div v-if="!mounted || (!ownColumns && !isShown('date'))" :class="['sub', { 'rate-date': !mounted }]">
+                  {{ row.date }}
+                </div>
               </td>
-              <td><Sparkline :series="row.trend" :label="row.trendLabel" :title="row.trendLabel" /></td>
-              <td :class="['num', row.changeClass, { 'is-sorted': isSorted('change') }]" v-html="row.change"></td>
-              <td :class="['date-column', { 'is-sorted': isSorted('date') }]" :title="row.dateHint">{{ row.date }}</td>
-              <td class="wide-only">
+              <td v-if="isShown('trend')">
+                <Sparkline :series="row.trend" :label="row.trendLabel" :title="row.trendLabel" />
+              </td>
+              <td
+                v-if="isShown('change')"
+                :class="['num', row.changeClass, { 'is-sorted': isSorted('change') }]"
+                v-html="row.change"
+              ></td>
+              <td
+                v-if="isShown('date')"
+                :class="{ 'date-column': !mounted, 'is-sorted': isSorted('date') }"
+                :title="row.dateHint"
+              >
+                {{ row.date }}
+              </td>
+              <td v-if="isShown('kind')" :class="{ 'wide-only': !mounted }">
                 <span class="tag tag-type" :class="`type-${labels.kindTones[row.currency.kind]}`">{{
                   labels.kinds[row.currency.kind]
                 }}</span>
               </td>
-              <td :class="['tnum wide-only', { 'is-sorted': isSorted('start') }]" :title="row.rangeHint">
+              <td
+                v-if="isShown('start')"
+                :class="['tnum', { 'wide-only': !mounted, 'is-sorted': isSorted('start') }]"
+                :title="row.rangeHint"
+              >
                 {{ row.range }}
               </td>
             </tr>
@@ -361,9 +480,10 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
 </template>
 
 <style scoped>
-.toolbar .toolbar-item {
-  margin-left: auto;
+.is-needed {
+  display: flex;
 }
+/* Only for the first HTML; later the script knows the width. The widths are the ones of columns.js. */
 @media (min-width: 960px) {
   .rate-date {
     display: none;
@@ -378,15 +498,17 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
   .wide-only {
     display: none;
   }
-  /* Some columns are hidden, so the select is there to sort by them. */
-  .toolbar :deep(.sort-picker) {
-    display: flex;
-  }
 }
 @media (max-width: 719px) {
   .toolbar .toolbar-item {
     flex: 1 1 100%;
-    margin-left: 0;
   }
+}
+</style>
+
+<style>
+/* The menu renders outside this component. */
+.columns-short {
+  width: 220px;
 }
 </style>

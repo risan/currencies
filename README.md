@@ -59,11 +59,12 @@ npm run dev      # Local dev server at http://localhost:4321
 npm run build    # Build static site to dist/ and check the Cloudflare limits
 npm run preview  # Preview dist/ locally with Cloudflare Wrangler
 npm test         # Unit tests (node --test)
+npm run test:e2e # Browser tests of dist/ (Playwright), after a build; once before: npx playwright install chromium
 npm run lint     # Lint JavaScript, Vue, and Astro source with Oxlint
 npm run format:check # Check formatting with Oxfmt
 ```
 
-The explorer uses Vue 3, TanStack Table and Reka UI, with 50 rows per page by default. Its search uses Fuse.js. The texts are in `messages/{en,id}.json`, which Paraglide JS turns into functions. Oxfmt covers tooling config, `package.json`, components under `src/components`, `src/styles/grid.css`, and `src/lib/{currency-icons,search,sparkline-geometry,trend}*.js`; `npm run format` applies formatting to that scope.
+The explorer uses Vue 3, TanStack Table and Reka UI, with 50 rows per page by default. Its search uses Fuse.js. The texts are in `messages/{en,id}.json`, which Paraglide JS turns into functions. Oxfmt covers tooling config, `package.json`, components under `src/components`, `src/styles/grid.css`, and `src/lib/{columns,currency-icons,search,sparkline-geometry,trend,use-grid}*.js`, and the browser tests; `npm run format` applies formatting to that scope.
 
 ### Shared design
 
@@ -72,6 +73,7 @@ This site, [saham-id](https://github.com/risan/saham-id) and [reksadana-id](http
 - `src/styles/global.css`: colors, type, spacing and controls.
 - `src/styles/grid.css`: the explorer, from its sticky toolbar and table head to the cards on a phone.
 - `src/lib/use-grid.js` and `src/lib/sparkline-geometry.js`.
+- `playwright.config.js`, `e2e/fixtures.js` and `e2e/grid.spec.js`: the browser tests that the three have in common.
 - `GridIntro.vue`, `StatStrip.vue`, `SegFilter.vue`, `SortPicker.vue`, `GridSelect.vue`, `GridPager.vue`, `SortButton.vue` and `Sparkline.vue` in `src/components`.
 
 Tailwind CSS v4 only supplies utilities, without its reset.
@@ -96,7 +98,7 @@ npm run validate            # Verify against the last Git commit before publicat
 
 The [workflow](.github/workflows/update.yml) runs at 04:20 and 16:20 UTC. Every feed gets an attempt. A failed test, source, merge or validation prevents the data commit. The update pauses if live crypto is more than four days old or another active series is more than fourteen days old. The build also validates the snapshot without needing Git. After a failure, inspect the source outcome and affected rows before retrying. Do not bypass the gate or replace missing observations with yesterday's rate.
 
-Every pull request to `main`, and every merge, runs the lint, the format check, the tests and a full build ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
+Every pull request to `main`, and every merge, runs the lint, the format check, the tests, a full build and the browser tests ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
 
 ### Choosing a rate
 

@@ -4,3 +4,4 @@ dist/
 .wrangler/
 .cloudflare/
 src/paraglide/
+test-results/
