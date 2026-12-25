@@ -54,4 +54,14 @@ img {
     display: none;
   }
 }
+/* A code is short, so on a card its kind fits next to it. */
+@media (max-width: 719px) {
+  .item-line {
+    display: flex;
+  }
+  .card-tag {
+    align-self: center;
+    margin-top: 0;
+  }
+}
 </style>
