@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { PHONE, expect, test } from './fixtures.js';
 
 const rows = (page) => page.locator('.tbl tbody tr');
+const head = (page) => page.locator('.tbl thead');
 const codes = (page) => page.locator('tbody .item-line a').allTextContents();
 const heads = async (page) => (await page.locator('.tbl thead th').allInnerTexts()).map((text) => text.trim());
 const toggle = async (page, name) => {
@@ -18,7 +19,7 @@ async function downloadCsv(page) {
   const download = await waiting;
   const lines = (await readFile(await download.path(), 'utf8')).trim().split('\n');
 
-  return { name: download.suggestedFilename(), head: lines[0], lines: lines.slice(1) };
+  return { name: download.suggestedFilename(), fields: lines[0], lines: lines.slice(1) };
 }
 
 test('a shared link restores the search, the kind, the base and the sorting', async ({ page, open }) => {
@@ -42,9 +43,18 @@ test('the kind buttons filter, and the reset of an empty list clears them', asyn
 
 test('another base changes the rates and the links', async ({ page, open }) => {
   await open('/?q=USD');
+
+  const rate = rows(page)
+    .filter({ has: page.locator('a[href^="/currency/usd/"]') })
+    .locator('td.num')
+    .first();
+
+  await expect(rate).toHaveText(/^1$/);
   await page.locator('.strip-item', { hasText: 'IDR' }).click();
   await expect(page).toHaveURL(/base=IDR/);
   await expect(page.locator('a[href="/currency/usd/?base=IDR"]')).toBeVisible();
+  await expect(head(page)).toContainText('IDR');
+  await expect(rate).not.toHaveText(/^1$/);
 });
 
 test('the columns fit the screen until the reader chooses, and the choice stays', async ({ page, open }) => {
@@ -52,11 +62,21 @@ test('the columns fit the screen until the reader chooses, and the choice stays'
   expect(await heads(page)).toHaveLength(5);
   await toggle(page, 'Kind');
   await toggle(page, 'As of');
-  await expect(page.locator('.tbl thead')).toContainText(/kind/i);
-  await expect(page.locator('.tbl thead')).not.toContainText(/as of/i);
+  await expect(head(page)).toContainText(/kind/i);
+  await expect(head(page)).not.toContainText(/as of/i);
   await page.reload();
-  await expect(page.locator('.tbl thead')).toContainText(/kind/i);
-  await expect(page.locator('.tbl thead')).not.toContainText(/as of/i);
+  await expect(head(page)).toContainText(/kind/i);
+  await expect(head(page)).not.toContainText(/as of/i);
+});
+
+test('on a tablet the date stays under the rate when another column changes', async ({ page, open }) => {
+  await open('/', { width: 768, height: 800 });
+  await expect(rows(page).first().locator('td.num .sub')).toBeVisible();
+  await toggle(page, 'Kind');
+  await expect(head(page)).toContainText(/kind/i);
+  await expect(rows(page).first().locator('td.num .sub')).toBeVisible();
+  await toggle(page, 'As of');
+  await expect(rows(page).first().locator('td.num .sub')).toHaveCount(0);
 });
 
 test('a list that is sorted by a hidden column says so', async ({ page, open }) => {
@@ -72,10 +92,10 @@ test('the CSV has every filtered currency, in order, with the shown columns', as
   await open('/?kind=fiat&base=EUR&sort=name');
   await toggle(page, 'Kind');
 
-  const { name, head, lines } = await downloadCsv(page);
+  const { name, fields, lines } = await downloadCsv(page);
 
   expect(name).toBe('fx-EUR.csv');
-  expect(head).toBe('code,name,base,rate,official,change_1y,date,start,end');
+  expect(fields).toBe('code,name,base,rate,official,change_1y,date,start,end');
   expect(lines.length).toBeGreaterThan(100);
   expect(lines.slice(0, 50).map((line) => line.split(',')[0])).toEqual(await codes(page));
   expect(lines.find((line) => line.startsWith('EUR,'))).toContain(',EUR,1,');

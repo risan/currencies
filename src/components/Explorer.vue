@@ -140,6 +140,8 @@ function ariaSort(column) {
 
   return ids.includes(sort?.id) ? (sort.desc ? 'descending' : 'ascending') : undefined;
 }
+// Without room for its own column, the date shows under the rate.
+const isDateUnderRate = computed(() => !isShown('date') && !columnsForWidth(width.value).includes('date'));
 // A link, or a change of the width, can leave the list sorted by a column that does not show.
 const isSortHidden = computed(() => {
   const [sort] = sorting.value;
@@ -180,7 +182,8 @@ function exportCsv() {
   link.href = URL.createObjectURL(file);
   link.download = `fx-${base.value.code}.csv`;
   link.click();
-  URL.revokeObjectURL(link.href);
+  // Safari reads the file only after its own question to the reader.
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
 const strip = bases.map(({ code, median, count }) => {
@@ -430,7 +433,7 @@ onUnmounted(() => {
               <td :class="['num', { 'is-sorted': isSorted('rate') }]" :title="row.rate">
                 <UnofficialStatus v-if="row.isUnofficial" :label="labels.unofficial" :hint="labels.unofficialHint" />
                 <span v-html="row.cellRate"></span>
-                <div v-if="!mounted || (!ownColumns && !isShown('date'))" :class="['sub', { 'rate-date': !mounted }]">
+                <div v-if="!mounted || isDateUnderRate" :class="['sub', { 'rate-date': !mounted }]">
                   {{ row.date }}
                 </div>
               </td>
@@ -508,7 +511,7 @@ onUnmounted(() => {
 
 <style>
 /* The menu renders outside this component. */
-.columns-short {
+.columns-pop.columns-short {
   width: 220px;
 }
 </style>
