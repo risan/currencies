@@ -115,7 +115,7 @@ async function main() {
   const series = new Map();
   const existing = new Map();
 
-  for (const code of [...new Set([...ACTIVE, ...HISTORY])]) {
+  for (const code of new Set([...ACTIVE, ...HISTORY])) {
     const rows = await readSeries(join(folder, `${code}.csv`));
     existing.set(code, rows);
   }
