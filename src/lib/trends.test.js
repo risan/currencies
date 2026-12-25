@@ -80,7 +80,7 @@ test('build samples widely shared weekly dates, ignores old history, stale and r
     ];
 
     for (const code of ['EUR', 'GBP', 'IDR', 'BRK']) {
-      const recent = dates.map((date, index) => `${date},${index + 1},daily`);
+      const recent = ['2025-12-12,1,daily', ...dates.map((date, index) => `${date},${index + 1},daily`)];
 
       if (code === 'IDR') {
         recent.push(`${sunday},55,daily`);
@@ -95,7 +95,8 @@ test('build samples widely shared weekly dates, ignores old history, stale and r
     const trends = buildTrends(currencies, directory);
     assert.ok(trends.dates.includes(friday));
     assert.ok(!trends.dates.includes(sunday));
-    assert.ok(trends.dates.every((date) => date >= '2025-12-20'));
+    assert.equal(trends.dates[0], '2025-12-12');
+    assert.equal(trends.dates[1], '2025-12-19');
     assert.equal(trends.series.DEM, undefined);
     assert.equal(trends.series.OLD, undefined);
     assert.ok(trends.series.USD.every((value) => value === 1));
@@ -107,6 +108,14 @@ test('build samples widely shared weekly dates, ignores old history, stale and r
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test('a change needs a whole year, even when the line is long enough to show', () => {
+  const late = dates.map((_, index) => (index < 4 ? null : 1 + index));
+  const trend = trendSeries(sample(late), 'EUR', 'USD');
+
+  assert.equal(trend.change, null);
+  assert.equal(trend.values.length, 53);
 });
 
 test('the strength of a base is its median change against the others', () => {

@@ -42,6 +42,7 @@ const labels = {
   baseNote: m.base_note({ base: '{base}', date: '{date}' }),
   baseMedian: m.base_median(),
   baseMedianTitle: m.base_median_title({ base: '{base}', count: '{count}' }),
+  sortDefault: m.sort_default(),
   sortBy: m.sort_by(),
   sortDirection: m.sort_direction(),
   sortAsc: m.sort_asc(),
@@ -54,7 +55,7 @@ const labels = {
   kinds: kindLabels(),
   kindTones: KIND_TONES,
   columns: {
-    code: m.col_currency(),
+    code: m.col_code(),
     name: m.col_name(),
     rate: m.col_rate_per({ base: '{base}' }),
     trend: m.col_trend(),

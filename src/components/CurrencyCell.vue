@@ -49,7 +49,7 @@ img {
   align-items: center;
 }
 /* A wide table has a column for the kind. */
-@media (min-width: 1000px) {
+@media (min-width: 1180px) {
   .card-tag {
     display: none;
   }

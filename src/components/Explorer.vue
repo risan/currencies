@@ -47,7 +47,7 @@ const filtered = computed(() =>
     .map((currency) => {
       const trend = trendSeries(trends, currency.code, base.value.code);
 
-      return { ...currency, trend, change: trend?.change };
+      return { ...currency, trend, change: trend?.change ?? undefined };
     }),
 );
 
@@ -112,12 +112,20 @@ const changeClass = (change) => (!(Math.abs(change) >= 0.0005) ? '' : change > 0
 const changeText = (change) => (Number.isFinite(change) ? percent.format(change).replace('-', '−') : '—');
 const headerText = (column) =>
   column.id === 'rate' ? fill(labels.columns.rate, { base: base.value.code }) : column.columnDef.header;
-const sortOptions = computed(() =>
-  table
+const sortOptions = computed(() => [
+  { id: '', label: labels.sortDefault },
+  ...table
     .getAllLeafColumns()
     .filter((column) => column.getCanSort())
     .map((column) => ({ id: column.id, label: headerText(column) })),
-);
+]);
+// The first column sorts by its code and by its name.
+function ariaSort(column) {
+  const [sort] = sorting.value;
+  const ids = column.id === 'code' ? ['code', 'name'] : [column.id];
+
+  return ids.includes(sort?.id) ? (sort.desc ? 'descending' : 'ascending') : undefined;
+}
 const strip = bases.map(({ code, median, count }) => {
   const { name } = byCode.get(code);
 
@@ -145,7 +153,7 @@ const countLabel = computed(() =>
   filtered.value.length === 1 ? labels.rowsShownOne : fill(labels.rowsShown, { count: filtered.value.length }),
 );
 const root = ref(null);
-const { showTop } = useGrid(root);
+const { showTop } = useGrid(root, () => [query.value, kind.value, sorting.value]);
 
 const isSorted = (id) => sorting.value[0]?.id === id;
 
@@ -172,7 +180,7 @@ const rows = computed(() =>
         ? fill(labels.trend, {
             code: currency.code,
             base: base.value.code,
-            change: percent.format(trend.change),
+            change: changeText(trend.change),
             start: formatDate(trend.firstDate, locale),
             end: formatDate(trend.lastDate, locale),
           })
@@ -271,7 +279,7 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
     <GridIntro :facts="labels.facts" :download-href="labels.downloadHref" :download-label="labels.downloadAll">
       <CurrencySearch v-model="query" :currencies="filtered" :labels="labels" />
     </GridIntro>
-    <StatStrip v-model="baseCode" :items="strip" :label="labels.base" :note="baseNote" />
+    <StatStrip v-model="baseCode" :items="strip" :label="labels.base" :note="baseNote" keep-note />
     <div class="grid-body">
       <div class="toolbar">
         <span id="count" class="result-count" aria-live="polite">{{ countLabel }}</span>
@@ -294,12 +302,16 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
                   'c-main': column.id === 'code',
                   num: column.columnDef.meta?.isNumber,
                   'wide-only': ['kind', 'start'].includes(column.id),
+                  'date-column': column.id === 'date',
                 }"
-                :aria-sort="
-                  column.getIsSorted() ? (column.getIsSorted() === 'asc' ? 'ascending' : 'descending') : undefined
-                "
+                :aria-sort="ariaSort(column)"
               >
-                <SortButton v-if="column.getCanSort()" :column="column">{{ headerText(column) }}</SortButton>
+                <div v-if="column.id === 'code'" class="sort-pair-group">
+                  <SortButton v-for="id in ['code', 'name']" :key="id" :column="table.getColumn(id)">{{
+                    labels.columns[id]
+                  }}</SortButton>
+                </div>
+                <SortButton v-else-if="column.getCanSort()" :column="column">{{ headerText(column) }}</SortButton>
                 <template v-else>{{ column.columnDef.header }}</template>
               </th>
             </tr>
@@ -317,10 +329,11 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
               <td :class="['num', { 'is-sorted': isSorted('rate') }]" :title="row.rate">
                 <UnofficialStatus v-if="row.isUnofficial" :label="labels.unofficial" :hint="labels.unofficialHint" />
                 <span v-html="row.cellRate"></span>
+                <div class="sub rate-date">{{ row.date }}</div>
               </td>
               <td><Sparkline :series="row.trend" :label="row.trendLabel" :title="row.trendLabel" /></td>
               <td :class="['num', row.changeClass, { 'is-sorted': isSorted('change') }]" v-html="row.change"></td>
-              <td :class="{ 'is-sorted': isSorted('date') }" :title="row.dateHint">{{ row.date }}</td>
+              <td :class="['date-column', { 'is-sorted': isSorted('date') }]" :title="row.dateHint">{{ row.date }}</td>
               <td class="wide-only">
                 <span class="tag tag-type" :class="`type-${labels.kindTones[row.currency.kind]}`">{{
                   labels.kinds[row.currency.kind]
@@ -351,7 +364,17 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
 .toolbar .toolbar-item {
   margin-left: auto;
 }
-@media (max-width: 999px) {
+@media (min-width: 960px) {
+  .rate-date {
+    display: none;
+  }
+}
+@media (max-width: 959px) {
+  .date-column {
+    display: none;
+  }
+}
+@media (max-width: 1179px) {
   .wide-only {
     display: none;
   }

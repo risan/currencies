@@ -18,20 +18,21 @@ export function trendSeries(trends, code, base) {
   const first = known[0];
   const last = known.at(-1);
 
+  const span = Date.parse(last?.date) - Date.parse(first?.date);
+
   // A short fragment or old overlap must not be presented as a one-year trend.
-  if (
-    known.length < 26 ||
-    Date.parse(last.date) - Date.parse(first.date) < 300 * DAY ||
-    Date.parse(trends.dates.at(-1)) - Date.parse(last.date) > 14 * DAY
-  ) {
+  if (known.length < 26 || span < 300 * DAY || Date.parse(trends.dates.at(-1)) - Date.parse(last.date) > 14 * DAY) {
     return null;
   }
 
-  return { values, change: last.value / first.value - 1, firstDate: first.date, lastDate: last.date };
+  // A line may miss some weeks at its start, but a change in a year needs the whole year.
+  const change = span < 350 * DAY ? null : last.value / first.value - 1;
+
+  return { values, change, firstDate: first.date, lastDate: last.date };
 }
 
 function median(values) {
-  const sorted = values.toSorted((a, b) => a - b);
+  const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
 
   if (!sorted.length) {

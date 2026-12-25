@@ -38,7 +38,7 @@
   "unofficial_hint": "At least one input is a calculated reference or a private price.",
   "last_value_on": "last {date}",
   "retired_rate_hint": "Last recorded value on {date}; compared against the base currency's latest value.",
-  "rate_note": "Each row shows how many units of the currency one unit of the base buys, from its latest value. Dates can differ between currencies. A green change means that the base buys more than a year ago.",
+  "rate_note": "Each row shows how many units of the currency one unit of the base buys, from its latest value. Dates can differ between currencies. A green change means that the base buys more than a year ago. Changes and medians can include unofficial values.",
   "rate_per": "{code} per 1 {base}",
   "currency_title": "{code}: {name}",
   "currency_description": "History of the {name} ({code}) exchange rate against any currency, from {start} to {end}.",
@@ -154,9 +154,10 @@
   "base_note": "Rates per 1 {base} as of {date}",
   "base_median": "median 1Y",
   "base_median_title": "Median 1-year change of {base} against {count} national currencies",
+  "sort_default": "Default order",
   "sort_by": "Sort by",
   "sort_direction": "Reverse the order",
   "sort_asc": "Ascending: smallest first",
   "sort_desc": "Descending: largest first",
-  "col_currency": "Currency"
+  "col_code": "Code"
 }

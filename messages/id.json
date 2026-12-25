@@ -38,7 +38,7 @@
   "unofficial_hint": "Setidaknya satu nilai berasal dari perhitungan kurs acuan atau harga dari pihak swasta.",
   "last_value_on": "terakhir {date}",
   "retired_rate_hint": "Nilai terakhir tercatat pada {date}; dibandingkan dengan nilai terbaru mata uang dasar.",
-  "rate_note": "Setiap baris menunjukkan berapa unit mata uang itu yang didapat dari satu unit mata uang dasar, menurut nilai terbarunya. Tanggalnya bisa berbeda antar mata uang. Perubahan berwarna hijau berarti mata uang dasar membeli lebih banyak daripada setahun lalu.",
+  "rate_note": "Setiap baris menunjukkan berapa unit mata uang itu yang didapat dari satu unit mata uang dasar, menurut nilai terbarunya. Tanggalnya bisa berbeda antar mata uang. Perubahan berwarna hijau berarti mata uang dasar membeli lebih banyak daripada setahun lalu. Perubahan dan median dapat mencakup nilai tidak resmi.",
   "rate_per": "{code} per 1 {base}",
   "currency_title": "{code}: {name}",
   "currency_description": "Riwayat kurs {name} ({code}) terhadap mata uang apa pun, dari {start} sampai {end}.",
@@ -154,9 +154,10 @@
   "base_note": "Kurs per 1 {base} per {date}",
   "base_median": "median 1 th",
   "base_median_title": "Median perubahan 1 tahun {base} terhadap {count} mata uang nasional",
+  "sort_default": "Urutan awal",
   "sort_by": "Urutkan berdasarkan",
   "sort_direction": "Balik urutan",
   "sort_asc": "Naik: terkecil dulu",
   "sort_desc": "Turun: terbesar dulu",
-  "col_currency": "Mata uang"
+  "col_code": "Kode"
 }
