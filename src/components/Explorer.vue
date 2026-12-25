@@ -38,6 +38,8 @@ const kindOptions = kinds.map((value) => ({ value, label: labels.kinds[value] ??
 const byCode = new Map(currencies.map((currency) => [currency.code, currency]));
 const search = createCurrencySearch(currencies);
 const query = ref('');
+// On a slow phone, a reader can type before Vue starts, which then empties the box.
+const typed = import.meta.env.SSR ? '' : (document.querySelector('#q')?.value ?? '');
 const baseCode = ref('USD');
 const kind = ref('all');
 const sorting = ref([]);
@@ -328,6 +330,12 @@ watch([query, kind, baseCode, sorting, pagination], saveUrl);
 
 onMounted(() => {
   restoreUrl();
+
+  // A browser can restore the same words after a reload, and then the page number must stay.
+  if (typed) {
+    query.value = typed;
+  }
+
   readOwnColumns();
   followWidth();
   mounted.value = true;
