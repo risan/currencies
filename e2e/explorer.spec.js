@@ -57,6 +57,20 @@ test('words typed before the scripts start are searched', async ({ page }) => {
   await expect(rows(page).first()).toContainText('JPY');
 });
 
+test('words typed before the scripts start replace the words of the address', async ({ page }) => {
+  await typeEarly(page, '/?q=dollar&base=EUR&size=10&page=2', 'yen');
+  await expect(page.locator('#q')).toHaveValue('yen');
+  await expect(page).toHaveURL('/?q=yen&base=EUR&size=10');
+  await expect(rows(page).first()).toContainText('JPY');
+});
+
+test('words that the browser restores with the address keep the page', async ({ page }) => {
+  await typeEarly(page, '/?q=dollar&size=10&page=2', 'dollar');
+  await expect(page.locator('.pager .mono')).toHaveText(/^2 \/ /);
+  await expect(page.locator('#q')).toHaveValue('dollar');
+  await expect(page).toHaveURL('/?q=dollar&size=10&page=2');
+});
+
 test('the kind buttons filter, and the reset of an empty list clears them', async ({ page, open }) => {
   await open();
   await page.locator('.toolbar .seg button', { hasText: 'Metal' }).click();
