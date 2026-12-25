@@ -8,6 +8,8 @@ defineProps({
   row: { type: Object, required: true },
   href: { type: String, required: true },
   labels: { type: Object, required: true },
+  // Where the kind shows next to the code: 'always', only on a 'card', or 'auto' for the first HTML, by the width.
+  kindTag: { type: String, default: 'auto' },
 });
 </script>
 
@@ -17,7 +19,7 @@ defineProps({
     <div class="item-text">
       <div class="item-line">
         <a :href="href">{{ row.currency.code }}</a>
-        <span v-if="row.currency.kind !== 'fiat'" class="item-tags card-tag"
+        <span v-if="row.currency.kind !== 'fiat'" :class="['item-tags card-tag', `is-${kindTag}`]"
           ><span :class="['tag tag-type', `type-${labels.kindTones[row.currency.kind]}`]">{{
             labels.kinds[row.currency.kind]
           }}</span></span
@@ -48,9 +50,14 @@ img {
   display: inline-flex;
   align-items: center;
 }
-/* A wide table has a column for the kind. */
+/* The table has a column for the kind. */
+@media (min-width: 720px) {
+  .is-card {
+    display: none;
+  }
+}
 @media (min-width: 1180px) {
-  .card-tag {
+  .is-auto {
     display: none;
   }
 }
