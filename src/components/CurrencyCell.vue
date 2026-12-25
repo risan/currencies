@@ -58,6 +58,10 @@ img {
 @media (max-width: 719px) {
   .item-line {
     display: flex;
+    flex-wrap: nowrap;
+  }
+  .item-line a {
+    flex: none;
   }
   .card-tag {
     align-self: center;

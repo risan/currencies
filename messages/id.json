@@ -117,7 +117,7 @@
   "nav_main": "Menu utama",
   "nav_footer": "Menu bawah",
   "freshness": "Data per {date}",
-  "footer_disclaimer": "Bukan nasihat keuangan: periksa kurs di bank atau pialang Anda sebelum bertransaksi. Gabungan referensi hasil perhitungan bersifat tidak resmi dan diberi label di mana pun ditampilkan. Nilai resmi diutamakan bila tersedia.",
+  "footer_disclaimer": "Bukan nasihat keuangan: periksa kurs di bank atau pialang Anda sebelum bertransaksi. Gabungan referensi hasil perhitungan bersifat tidak resmi, dan kurs yang memakainya diberi label. Nilai resmi diutamakan bila tersedia.",
   "footer_source": "Kode sumber",
   "footer_credits_label": "Sumber:",
   "search_placeholder": "Kode atau nama",

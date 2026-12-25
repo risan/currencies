@@ -1,4 +1,30 @@
 const DAY = 86_400_000;
+const WEEK = 7 * DAY;
+
+const yearBefore = (date) => `${Number(date.slice(0, 4)) - 1}${date.slice(4)}`;
+
+// The change between the last day that both currencies have and the same day a year before.
+// Without a value on that day, the one before it counts, up to a week back.
+function yearChange({ dates, series }, code, base) {
+  const isShared = (_, index) => series[code]?.[index] > 0 && series[base]?.[index] > 0;
+  const shared = dates.filter(isShared);
+  const lastDate = shared.at(-1);
+
+  if (!lastDate) {
+    return null;
+  }
+
+  const target = yearBefore(lastDate);
+  const firstDate = shared.filter((date) => date <= target).at(-1);
+
+  if (!firstDate || Date.parse(target) - Date.parse(firstDate) > WEEK) {
+    return null;
+  }
+
+  const rateOn = (date) => series[code][dates.indexOf(date)] / series[base][dates.indexOf(date)];
+
+  return { change: rateOn(lastDate) / rateOn(firstDate) - 1, firstDate, lastDate };
+}
 
 // The weekly values of one currency per unit of another, with null where either side has none.
 export function trendSeries(trends, code, base) {
@@ -25,10 +51,11 @@ export function trendSeries(trends, code, base) {
     return null;
   }
 
-  // A line may miss some weeks at its start, but a change in a year needs the whole year.
-  const change = span < 350 * DAY ? null : last.value / first.value - 1;
-
-  return { values, change, firstDate: first.date, lastDate: last.date };
+  // The line shows one day of each week, so its ends are not exactly a year apart.
+  return {
+    values,
+    ...(yearChange(trends.year, code, base) ?? { change: null, firstDate: first.date, lastDate: last.date }),
+  };
 }
 
 function median(values) {

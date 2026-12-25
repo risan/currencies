@@ -378,6 +378,10 @@ onUnmounted(() => window.removeEventListener('popstate', restoreUrl));
   .wide-only {
     display: none;
   }
+  /* Some columns are hidden, so the select is there to sort by them. */
+  .toolbar :deep(.sort-picker) {
+    display: flex;
+  }
 }
 @media (max-width: 719px) {
   .toolbar .toolbar-item {

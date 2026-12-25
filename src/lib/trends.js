@@ -5,6 +5,8 @@ import { RATES_DIR } from './data.js';
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
 
+// A pair needs a shared day of the last two weeks, and one of a year before it or at most a week earlier.
+const RECENT = 2 * WEEK;
 const isoDate = (time) => new Date(time).toISOString().slice(0, 10);
 
 function recentRows(code, cutoff, end, directory) {
@@ -43,12 +45,11 @@ export function buildTrends(currencies, directory = RATES_DIR) {
     .at(-1);
 
   if (!end) {
-    return { dates: [], series: {} };
+    return { dates: [], series: {}, year: { dates: [], series: {} } };
   }
 
   const endTime = Date.parse(end);
-  // The last shared date can be days before the end, and its value of a year ago can be days older again.
-  const cutoff = isoDate(endTime - 365 * DAY - 2 * WEEK);
+  const cutoff = isoDate(endTime - 366 * DAY - RECENT - WEEK);
   const rowsByCode = new Map();
   const coverage = new Map();
 
@@ -57,7 +58,7 @@ export function buildTrends(currencies, directory = RATES_DIR) {
       currency.code === 'USD' ||
       currency.kind === 'retired' ||
       !currency.end ||
-      endTime - Date.parse(currency.end) > 14 * DAY
+      endTime - Date.parse(currency.end) > RECENT
     ) {
       continue;
     }
@@ -100,11 +101,13 @@ export function buildTrends(currencies, directory = RATES_DIR) {
     .sort()
     .at(-1);
   const dates = [...(opening ? [opening] : []), ...weekly.filter((date) => date > yearAgo)];
-  const series = { USD: dates.map(() => 1) };
+  const seriesOn = (days) => ({
+    USD: days.map(() => 1),
+    ...Object.fromEntries([...rowsByCode].map(([code, rows]) => [code, days.map((date) => rows.get(date) ?? null)])),
+  });
+  // Every day at both ends of the year, so that each pair gets the change between its own two dates.
+  const isAtEnds = (date) => date >= isoDate(endTime - RECENT) || date <= isoDate(endTime - 365 * DAY);
+  const yearDates = [...coverage.keys()].filter(isAtEnds).sort();
 
-  for (const [code, rows] of rowsByCode) {
-    series[code] = dates.map((date) => rows.get(date) ?? null);
-  }
-
-  return { dates, series };
+  return { dates, series: seriesOn(dates), year: { dates: yearDates, series: seriesOn(yearDates) } };
 }

@@ -117,7 +117,7 @@
   "nav_main": "Main menu",
   "nav_footer": "Footer menu",
   "freshness": "Data as of {date}",
-  "footer_disclaimer": "Not financial advice: check a rate with your bank or broker before you trade. Calculated reference blends are unofficial and labeled wherever shown. Official values take precedence when available.",
+  "footer_disclaimer": "Not financial advice: check a rate with your bank or broker before you trade. Calculated reference blends are unofficial, and a rate that uses one is labeled. Official values take precedence when available.",
   "footer_source": "Source code",
   "footer_credits_label": "Sources:",
   "search_placeholder": "Code or name",
